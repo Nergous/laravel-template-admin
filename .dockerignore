@@ -7,6 +7,7 @@
 .idea
 .vscode
 .claude
+.workflow
 
 # Local Composer executable and installer (the image copies composer from composer:2).
 composer.phar
@@ -65,7 +66,7 @@ compose.*.yaml
 
 # --- DB files / documentation / design sources ---
 
-*.sqlite
+**/*.sqlite*
 *.md
 !README.md
 figma
@@ -76,7 +77,6 @@ design-system
 **/*.sql
 **/*.sql.gz
 **/*.sql.enc
-**/*.sqlite.enc
 transfer
 
 # --- local instructions and audit reports (not needed in the prod image) ---

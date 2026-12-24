@@ -212,4 +212,17 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Session Serialization
+    |--------------------------------------------------------------------------
+    |
+    | Session data is stored as JSON, so no PHP object can be restored from it
+    | (a protection in case the APP_KEY leaks). Keep only arrays and scalars
+    | in the session.
+    |
+    */
+
+    'serialization' => 'json',
+
 ];

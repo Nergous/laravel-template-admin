@@ -33,7 +33,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
+          php-version: "8.6"
           extensions: mbstring, dom, fileinfo, intl, bcmath, pdo_sqlite, gd, zip
           coverage: none
           tools: composer:v2
@@ -67,7 +67,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
+          php-version: "8.6"
           extensions: mbstring, dom, fileinfo, intl, bcmath, pdo_sqlite, gd, exif, zip, pcntl
           coverage: none
           tools: composer:v2
@@ -130,7 +130,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
+          php-version: "8.6"
           extensions: mbstring, dom, fileinfo, intl, bcmath, pdo_mysql, pdo_sqlite, gd, exif, zip
           coverage: none
           tools: composer:v2

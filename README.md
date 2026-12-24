@@ -1,6 +1,6 @@
 # Laravel Admin Template
 
-An admin-panel template built on **Laravel 12**: server-rendered **Blade** pages with plain ES modules and plain CSS, bundled by **Vite**:
+An admin-panel template built on **Laravel 13**: server-rendered **Blade** pages with plain ES modules and plain CSS, bundled by **Vite**:
 
 - server-rendered admin with its own Blade components (light/dark theme, nine accent colors, global search, hotkeys), no SPA framework;
 - **RBAC** via [spatie/laravel-permission](https://spatie.be/docs/laravel-permission) — roles, permissions, a granular access matrix, record-level policies and protection against privilege escalation;
@@ -55,7 +55,7 @@ enabled and protected from editing.
 
 ## Stack
 
-- **PHP** ^8.4 · **Laravel** ^12
+- **PHP** ^8.6 · **Laravel** ^13
 - **Blade** — server-rendered pages and components (`resources/views/admin`, `resources/views/components/admin`)
 - **JavaScript** — plain ES modules in `resources/js/admin`; **CSS** — plain CSS in `resources/css/admin` (no Sass/SCSS)
 - **Vite** 8 · npm runtime dependencies: `feather-icons`, `quill` 2, `cropperjs` 1 — bundled, nothing is loaded from a CDN
@@ -70,7 +70,7 @@ enabled and protected from editing.
 None of this is needed for the [Docker](#docker) path — the extensions and versions are
 baked into the image. For running locally without Docker:
 
-- **PHP** 8.4+ with the `pdo_sqlite` (the default database), `gd` with WebP support
+- **PHP** 8.6+ with the `pdo_sqlite` (the default database), `gd` with WebP support
   (media optimization; without it originals are stored without thumbnails — `ImageOptimizer`
   silently falls back), `exif` (JPEG orientation), `mbstring`, `zlib` (the media ZIP;
   `maennchen/zipstream-php` also needs 64-bit PHP), and `intl` extensions.
@@ -147,7 +147,7 @@ accounts before production use.
 
 ## Docker
 
-The image is multi-stage, based on the stock **FrankenPHP** image (Caddy + PHP 8.4 in a
+The image is multi-stage, based on the stock **FrankenPHP** image (Caddy + PHP 8.6 in a
 single process). PHP extensions: `pdo_mysql`, `pdo_sqlite`, `gd` (WebP), `exif`, `intl`,
 `bcmath`, `pcntl`, `zip`, `mbstring`, `opcache`. The image also ships the MariaDB client
 (`mariadb-dump`/`mariadb`) for backups and restores. There is no PostgreSQL driver or

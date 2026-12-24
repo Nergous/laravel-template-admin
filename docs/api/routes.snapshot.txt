@@ -64,7 +64,7 @@
   GET|HEAD        sitemap.xml ....................................................... sitemap › Site\SitemapController
   GET|HEAD        storage/{path} storage.local › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemService…
   PUT             storage/{path} storage.local.upload › vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem…
-  GET|HEAD        up ..... vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php:219
+  GET|HEAD        up ............................................................. Illuminate\Foundation › HealthCheck
 
                                                                                                    Showing [66] routes
 

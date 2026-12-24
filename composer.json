@@ -2,12 +2,12 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "nergo/laravel-template-admin",
     "type": "project",
-    "description": "Laravel 12 admin panel template with custom design system, RBAC (spatie/laravel-permission), media library, activity log, dark theme.",
+    "description": "Laravel 13 admin panel template with custom design system, RBAC (spatie/laravel-permission), media library, activity log, dark theme.",
     "keywords": ["laravel", "admin", "template", "rbac", "spatie"],
     "license": "MIT",
     "require": {
-        "php": "^8.4",
-        "laravel/framework": "^12.0",
+        "php": "^8.6",
+        "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0.2",
         "maennchen/zipstream-php": "^3.2",
         "spatie/laravel-permission": "^8.0"
@@ -19,7 +19,7 @@
         "laravel/sail": "^1.41",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^11.5.3"
+        "phpunit/phpunit": "^12.0"
     },
     "autoload": {
         "psr-4": {
@@ -82,7 +82,7 @@
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {
-            "php": "8.4"
+            "php": "8.6"
         },
         "allow-plugins": {
             "pestphp/pest-plugin": true,

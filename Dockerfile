@@ -38,7 +38,7 @@ RUN npm run build
 # where php_server's custom try_files broke URL rewriting (bare 404 on every route).
 # The stock FrankenPHP server binary is used as is: it already ships the brotli
 # module docker/Caddyfile relies on (encode zstd br gzip).
-FROM dunglas/frankenphp:1-php8.4-alpine AS base
+FROM dunglas/frankenphp:1-php8.6-alpine AS base
 
 # Extensions covering the full range of DBs/drivers the project supports:
 #   pdo_mysql  — MySQL/MariaDB (stack default)
@@ -69,7 +69,9 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 # app:db-restore and the backups page).
 # Caddy keeps its autosave config and storage locks in /config and /data
 # (XDG_CONFIG_HOME/XDG_DATA_HOME); the server runs as www-data after su-exec.
+# apk upgrade picks up security fixes released after the base image was built.
 RUN set -eux; \
+    apk upgrade --no-cache; \
     apk add --no-cache shadow su-exec mariadb-client; \
     usermod -u 1000 www-data 2>/dev/null || true; \
     groupmod -g 1000 www-data 2>/dev/null || true; \

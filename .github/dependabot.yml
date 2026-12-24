@@ -27,6 +27,11 @@ updates:
       npm-minor:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # 2.0.3 has an XSS in the HTML export (GHSA-v3m3-f69x-jf25); later releases
+      # are still suggested.
+      - dependency-name: quill
+        versions: ["2.0.3"]
 
   # --- Application base image (Dockerfile + docker-compose) ---
   - package-ecosystem: docker

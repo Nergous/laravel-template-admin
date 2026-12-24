@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Services\System\ActivityRecorder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -41,16 +40,27 @@ class UserListingTest extends TestCase
     public function test_index_hides_permission_relations_and_flags_manageable_rows(): void
     {
         $this->seedRolesAndPermissions();
-        $this->actingAsUserWith(['users.view', 'users.edit']);
-        User::factory()->create()->assignRole('admin');
+        $actor = $this->actingAsUserWith(['users.view', 'users.edit']);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $plain = User::factory()->create();
 
-        $this->get(route('admin.users.index', ['sort' => 'id', 'direction' => 'asc']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('users.data.0.can_manage', true)
-                ->where('users.data.1.can_manage', false)
-                ->missing('users.data.1.permissions')
-                ->missing('users.data.1.roles.0.permissions')
-            );
+        $response = $this->get(route('admin.users.index', ['sort' => 'id', 'direction' => 'asc']))
+            ->assertOk()
+            ->assertViewIs('admin.users.index')
+            // Permissions of the listed users and roles are not on the page.
+            ->assertDontSee('settings.edit')
+            ->assertDontSee('backups.download');
+
+        $this->assertSame(
+            [$actor->id, $admin->id, $plain->id],
+            collect($response->viewData('users')->items())->pluck('id')->all(),
+        );
+
+        $editLinks = fn (User $user) => $this->htmlValues($response, sprintf('//table//a[@href="%s"]', route('admin.users.edit', $user)));
+        $this->assertCount(1, $editLinks($actor));
+        $this->assertCount(0, $editLinks($admin));
+        $this->assertCount(1, $editLinks($plain));
     }
 
     public function test_index_filters_by_status(): void
@@ -59,15 +69,12 @@ class UserListingTest extends TestCase
         $blocked = User::factory()->create(['name' => 'Blocked', 'is_active' => false]);
         User::factory()->create(['name' => 'Active']);
 
-        $this->get(route('admin.users.index', ['status' => 'blocked']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('users.data', 1)
-                ->where('users.data.0.id', $blocked->id)
-                ->where('filters.status', 'blocked')
-            );
+        $response = $this->get(route('admin.users.index', ['status' => 'blocked']))->assertOk();
+        $this->assertSame([$blocked->id], collect($response->viewData('users')->items())->pluck('id')->all());
+        $this->assertSame(['blocked'], $this->htmlValues($response, '//select[@name="status"]/option[@selected]/@value'));
 
-        $this->get(route('admin.users.index', ['status' => 'active']))
-            ->assertInertia(fn (Assert $page) => $page->has('users.data', 2));
+        $response = $this->get(route('admin.users.index', ['status' => 'active']));
+        $this->assertCount(2, $response->viewData('users')->items());
     }
 
     public function test_index_sorts_by_last_login_with_an_id_tiebreaker(): void
@@ -77,13 +84,13 @@ class UserListingTest extends TestCase
         $first = User::factory()->create(['last_login_at' => now()->subDay()]);
         $second = User::factory()->create(['last_login_at' => now()->subDay()]);
 
-        $this->get(route('admin.users.index', ['sort' => 'last_login_at', 'direction' => 'desc']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('currentSort', 'last_login_at')
-                ->where('users.data.0.id', $first->id)
-                ->where('users.data.1.id', $second->id)
-                ->where('users.data.2.id', $admin->id)
-            );
+        $response = $this->get(route('admin.users.index', ['sort' => 'last_login_at', 'direction' => 'desc']))
+            ->assertViewHas('currentSort', 'last_login_at');
+
+        $this->assertSame(
+            [$first->id, $second->id, $admin->id],
+            collect($response->viewData('users')->items())->pluck('id')->all(),
+        );
     }
 
     public function test_bulk_block_skips_self_and_unmanageable_users_and_logs_each_change(): void
@@ -163,15 +170,25 @@ class UserListingTest extends TestCase
         $plain->delete();
         $admin->delete();
 
-        $this->get(route('admin.users.trashed', ['sort' => 'id', 'direction' => 'asc']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/Trashed')
-                ->where('users.data.0.id', $plain->id)
-                ->where('users.data.0.can_manage', true)
-                ->where('users.data.1.id', $admin->id)
-                ->where('users.data.1.can_manage', false)
-                ->missing('users.data.1.roles.0.permissions')
-            );
+        $response = $this->get(route('admin.users.trashed', ['sort' => 'id', 'direction' => 'asc']))
+            ->assertOk()
+            ->assertViewIs('admin.users.trashed')
+            ->assertSee($admin->email)
+            ->assertSee('Нет прав')
+            ->assertDontSee('settings.edit')
+            ->assertDontSee('backups.download');
+
+        $this->assertSame(
+            [$plain->id, $admin->id],
+            collect($response->viewData('users')->items())->pluck('id')->all(),
+        );
+
+        foreach ([[$plain, 1], [$admin, 0]] as [$user, $expected]) {
+            foreach (['admin.users.restore', 'admin.users.force-delete'] as $route) {
+                $this->assertCount($expected, $this->htmlValues($response, sprintf('//form[@action="%s"]', route($route, $user))), $route);
+            }
+            $this->assertCount($expected, $this->htmlValues($response, sprintf('//input[@class="row-check"][@value="%d"]', $user->id)));
+        }
     }
 
     public function test_show_lists_recent_activity_by_and_about_the_user(): void
@@ -179,24 +196,25 @@ class UserListingTest extends TestCase
         $this->actingAsAdmin();
         $target = User::factory()->create();
         $unrelated = User::factory()->create();
+        $target->givePermissionTo('backups.download');
 
         app(ActivityRecorder::class)->actingAs($target, fn () => ActivityOccurred::dispatch($unrelated, 'updated'));
         app(ActivityRecorder::class)->actingAs($unrelated, fn () => ActivityOccurred::dispatch(null, 'login'));
 
-        $this->get(route('admin.users.show', $target))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/Show')
-                // The factory "created" entry for the target plus its own action.
-                ->has('activity', 2)
-                ->where('activity.0.action', 'updated')
-                ->where('activity.1.action', 'created')
-                ->where('activityLinks.byUser', route('admin.activity-log.index', ['user_id' => $target->id]))
-                ->where('activityLinks.aboutUser', route('admin.activity-log.index', [
-                    'subject_type' => User::class,
-                    'subject_id' => $target->id,
-                ]))
-                ->missing('user.permissions')
-            );
+        $byUser = route('admin.activity-log.index', ['user_id' => $target->id]);
+        $aboutUser = route('admin.activity-log.index', ['subject_type' => User::class, 'subject_id' => $target->id]);
+
+        $response = $this->get(route('admin.users.show', $target))
+            ->assertOk()
+            ->assertViewIs('admin.users.show')
+            ->assertSee($byUser)
+            ->assertSee($aboutUser)
+            // The user's permissions are not on the page.
+            ->assertDontSee('backups.download');
+
+        // The factory "created" entry for the target plus its own action.
+        $this->assertSame(['updated', 'created'], array_column($response->viewData('activity'), 'action'));
+        $this->assertSame(['byUser' => $byUser, 'aboutUser' => $aboutUser], $response->viewData('activityLinks'));
     }
 
     public function test_show_hides_activity_without_the_activity_log_permission(): void
@@ -204,11 +222,13 @@ class UserListingTest extends TestCase
         $this->actingAsUserWith(['users.view']);
         $target = User::factory()->create();
 
-        $this->get(route('admin.users.show', $target))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('activity', [])
-                ->where('activityLinks', null)
-            );
+        $response = $this->get(route('admin.users.show', $target))
+            ->assertOk()
+            ->assertDontSee('Последние действия')
+            ->assertDontSee(route('admin.activity-log.index'));
+
+        $this->assertSame([], $response->viewData('activity'));
+        $this->assertNull($response->viewData('activityLinks'));
     }
 
     public function test_export_streams_filtered_users_as_safe_csv_and_logs_it(): void
@@ -301,14 +321,10 @@ class UserListingTest extends TestCase
         $percent = User::factory()->create(['name' => '100% done']);
         User::factory()->create(['name' => '1000 done']);
 
-        $this->get(route('admin.users.index', ['search' => 'a_b@']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('users.data', 1)
-                ->where('users.data.0.id', $exact->id));
-        $this->get(route('admin.users.index', ['search' => '100%']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('users.data', 1)
-                ->where('users.data.0.id', $percent->id));
+        foreach (['a_b@' => $exact, '100%' => $percent] as $search => $expected) {
+            $response = $this->get(route('admin.users.index', ['search' => $search]))->assertOk();
+            $this->assertSame([$expected->id], collect($response->viewData('users')->items())->pluck('id')->all());
+        }
     }
 
     public function test_deleting_from_a_filtered_list_returns_to_the_same_view(): void

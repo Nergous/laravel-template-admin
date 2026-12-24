@@ -14,9 +14,8 @@ use App\Services\System\ActivityLogLabels;
 use App\Services\System\ActivityLogService;
 use App\Services\System\ActivitySubjectLinks;
 use App\Services\System\DisplayTime;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Viewing, exporting and clearing the activity (audit) log in the admin panel.
@@ -41,7 +40,7 @@ class ActivityLogController extends Controller
      * Filters: action, subject_type (+ subject_id for a single subject), user_id,
      * date_from, date_to (see ActivityLogService::filtered()).
      */
-    public function index(ActivityLogFilterRequest $request): Response
+    public function index(ActivityLogFilterRequest $request): View
     {
         $filters = $request->filters();
         $logs = $this->log->paginate($filters)->withQueryString();
@@ -50,14 +49,14 @@ class ActivityLogController extends Controller
 
         $logs->through(fn (ActivityLog $log) => (new ActivityLogResource($log, $this->labels, $urls[$log->id] ?? null))->resolve($request));
 
-        return Inertia::render('ActivityLog/Index', [
+        return view('admin.activity-log.index', [
             'logs' => $logs,
             'filters' => $request->formFilters(),
             'subjectLabel' => $this->log->subjectLabel($filters),
             'fieldLabels' => $this->labels->fieldLabels(),
-            'actions' => $this->labels->actionOptions(except: $this->log->unusedLegacyActions()),
-            'subjectTypes' => $this->labels->subjectTypeOptions(),
-            'actors' => $this->log->actorOptions(),
+            'actions' => array_column($this->labels->actionOptions(except: $this->log->unusedLegacyActions()), 'label', 'value'),
+            'subjectTypes' => array_column($this->labels->subjectTypeOptions(), 'label', 'value'),
+            'actors' => array_column($this->log->actorOptions(), 'label', 'value'),
             'exportColumns' => $this->export->options(),
         ]);
     }

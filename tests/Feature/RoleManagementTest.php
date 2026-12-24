@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -92,7 +92,7 @@ class RoleManagementTest extends TestCase
         $this->assertArrayNotHasKey('permissions_revoked', $log->changes ?? []);
     }
 
-    public function test_roles_index_renders_inertia_page(): void
+    public function test_roles_index_renders_page(): void
     {
         Permission::findOrCreate('roles.view', 'web');
         $user = User::factory()->create();
@@ -100,10 +100,9 @@ class RoleManagementTest extends TestCase
 
         $this->actingAs($user)
             ->get('/admin/roles')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Roles/Index')
-                ->has('roles.data')
-            );
+            ->assertOk()
+            ->assertViewIs('admin.roles.index')
+            ->assertViewHas('roles', fn ($roles) => $roles instanceof LengthAwarePaginator);
     }
 
     public function test_role_resource_pages_have_shareable_urls_and_enforce_write_permissions(): void
@@ -112,23 +111,19 @@ class RoleManagementTest extends TestCase
         $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
 
         $this->get(route('admin.roles.show', $role))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Roles/Show')
-                ->where('role.id', $role->id)
-                ->where('role.name', 'editor')
-            );
-        $this->get(route('admin.roles.create'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Roles/FormPage')
-                ->where('mode', 'create')
-                ->has('allPermissions')
-            );
-        $this->get(route('admin.roles.edit', $role))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Roles/FormPage')
-                ->where('mode', 'edit')
-                ->where('role.id', $role->id)
-            );
+            ->assertViewIs('admin.roles.show')
+            ->assertViewHas('role', fn ($viewed) => $viewed->id === $role->id && $viewed->name === 'editor')
+            ->assertSee('editor');
+
+        $create = $this->get(route('admin.roles.create'))->assertViewIs('admin.roles.form');
+        $this->assertNull($create->viewData('role'));
+        $this->assertContains('users.view', $this->htmlValues($create, '//input[@name="permissions[]"]/@value'));
+        $this->assertSame([route('admin.roles.store')], $this->htmlValues($create, '//form[@data-main-form]/@action'));
+
+        $edit = $this->get(route('admin.roles.edit', $role))
+            ->assertViewIs('admin.roles.form')
+            ->assertViewHas('role', fn ($edited) => $edited->id === $role->id);
+        $this->assertSame([route('admin.roles.update', $role)], $this->htmlValues($edit, '//form[@data-main-form]/@action'));
 
         Permission::findOrCreate('roles.view', 'web');
         $viewer = User::factory()->create();

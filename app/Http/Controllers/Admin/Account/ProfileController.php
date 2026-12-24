@@ -6,14 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\LogoutOtherSessionsRequest;
 use App\Http\Requests\Account\UpdatePasswordRequest;
 use App\Http\Requests\Account\UpdateProfileRequest;
-use App\Http\Resources\Account\ProfileResource;
 use App\Http\Resources\Account\SessionResource;
 use App\Services\Auth\AccountSessions;
 use App\Services\Auth\RememberedDevice;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * The signed-in user's own account: name and email, password and active
@@ -31,10 +29,10 @@ class ProfileController extends Controller
         private readonly RememberedDevice $device,
     ) {}
 
-    public function show(Request $request): Response
+    public function show(Request $request): View
     {
-        return Inertia::render('Profile/Index', [
-            'profile' => (new ProfileResource($request->user()))->resolve($request),
+        return view('admin.profile.index', [
+            'profile' => $request->user(),
             'sessions' => SessionResource::collection($this->sessions->list($request->user()))->resolve($request),
             'sessionsSupported' => $this->sessions->supported(),
         ]);

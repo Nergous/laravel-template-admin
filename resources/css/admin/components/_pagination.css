@@ -1,0 +1,143 @@
+/* resources/css/admin/components/_pagination.css */
+
+/* ---------- ПАГИНАЦИЯ ---------- */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.pagination-info {
+    color: var(--color-text-muted);
+}
+
+.pagination-list {
+    display: flex;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.pagination-list li {
+    min-width: var(--pagination-item-size);
+    height: var(--pagination-item-size);
+    border: var(--pagination-item-border);
+    border-radius: var(--pagination-item-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-surface);
+    transition: all var(--transition-base);
+}
+
+.pagination-list a {
+    text-decoration: none;
+    color: var(--color-text-base);
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-medium);
+}
+
+.pagination-list li.active {
+    background-color: var(--pagination-active-bg);
+    color: var(--pagination-active-color);
+    border-color: var(--pagination-active-bg);
+}
+
+.pagination-list li.active a {
+    color: var(--pagination-active-color);
+}
+
+.pagination-list li.disabled {
+    color: var(--pagination-disabled-color);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pagination-list li.disabled a {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pagination-list li:not(.active):not(.disabled):hover {
+    background-color: var(--table-row-hover-bg);
+    border-color: var(--color-gray-300);
+}
+
+/* Кнопки "Назад" и "Вперёд" */
+.pagination-list .pagination-prev,
+.pagination-list .pagination-next {
+    min-width: auto;
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+}
+
+.pagination-list .pagination-prev svg,
+.pagination-list .pagination-next svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Простая пагинация (только цифры) */
+.pagination-simple {
+    justify-content: center;
+}
+
+.pagination-simple .pagination-info {
+    display: none;
+}
+
+/* ---------- GOTO PAGE ---------- */
+.pagination-goto {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+.pagination-goto-label {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.pagination-goto-input {
+    width: 4rem;
+    padding: var(--space-1) var(--space-2);
+    border: var(--input-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-align: center;
+    background: var(--color-surface);
+}
+
+.pagination-goto-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--input-shadow-focus);
+}
+
+.pagination-goto-total {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width: 48rem) {
+    .pagination {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .pagination-list {
+        justify-content: center;
+    }
+}

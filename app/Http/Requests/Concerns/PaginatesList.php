@@ -22,19 +22,6 @@ trait PaginatesList
         return in_array($requested, self::PER_PAGE_OPTIONS, true) ? $requested : $this->defaultPerPage();
     }
 
-    /**
-     * Props for the page size picker.
-     *
-     * @return array{perPage: int, perPageOptions: list<int>}
-     */
-    public function perPageProps(): array
-    {
-        return [
-            'perPage' => $this->perPage(),
-            'perPageOptions' => self::PER_PAGE_OPTIONS,
-        ];
-    }
-
     protected function defaultPerPage(): int
     {
         return 10;

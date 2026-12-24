@@ -21,6 +21,7 @@
         <!-- Everything below is forced, so a value from .env or the shell can never point
              the suite at a real database, backup folder or framework cache. -->
         <env name="APP_ENV" value="testing" force="true"/>
+        <env name="APP_URL" value="http://localhost" force="true"/>
         <!-- Maintenance mode lives in the array cache: the file driver would write
              storage/framework/down of the working copy and take a local server down. -->
         <env name="APP_MAINTENANCE_DRIVER" value="cache" force="true"/>

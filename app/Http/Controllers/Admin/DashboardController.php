@@ -7,9 +7,8 @@ use App\Http\Resources\System\ActivityLogResource;
 use App\Models\ActivityLog;
 use App\Services\System\ActivityLogLabels;
 use App\Services\System\Dashboard\DashboardSummary;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Admin dashboard. The blocks and their permission checks come from
@@ -17,11 +16,11 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, DashboardSummary $summary, ActivityLogLabels $labels): Response
+    public function __invoke(Request $request, DashboardSummary $summary, ActivityLogLabels $labels): View
     {
         $blocks = $summary->for($request->user());
 
-        return Inertia::render('Dashboard', [
+        return view('admin.dashboard', [
             ...$blocks,
             'recentActivity' => $blocks['recentActivity']
                 ->map(fn (ActivityLog $entry) => (new ActivityLogResource($entry, $labels))->resolve($request))

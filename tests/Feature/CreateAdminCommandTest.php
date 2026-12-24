@@ -60,7 +60,7 @@ class CreateAdminCommandTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
         Role::findByName('operator')->syncPermissions(['media.view']);
-        Role::findByName(app(RbacGuard::class)->superadminRole())->revokePermissionTo('queue.manage');
+        Role::findByName(app(RbacGuard::class)->superadminRole())->revokePermissionTo('backups.delete');
 
         $this->artisan('app:create-admin', ['email' => 'boss@example.test', 'name' => 'Boss'])
             ->expectsQuestion('Введите пароль', 'Str0ng!Passw0rd#42')
@@ -69,6 +69,6 @@ class CreateAdminCommandTest extends TestCase
 
         $this->assertSame(['media.view'], Role::findByName('operator')->permissions()->pluck('name')->all());
         // The superadmin is the exception: it must hold every permission, so a missing one is restored.
-        $this->assertTrue(User::where('email', 'boss@example.test')->firstOrFail()->can('queue.manage'));
+        $this->assertTrue(User::where('email', 'boss@example.test')->firstOrFail()->can('backups.delete'));
     }
 }

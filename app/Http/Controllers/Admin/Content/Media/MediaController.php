@@ -9,8 +9,6 @@ use App\Http\Requests\Content\Media\CropMediaRequest;
 use App\Http\Requests\Content\Media\MediaFilterRequest;
 use App\Http\Requests\Content\Media\UpdateMediaRequest;
 use App\Http\Resources\Media\MediaDetailsResource;
-use App\Http\Resources\Media\MediaFolderResource;
-use App\Http\Resources\Media\MediaResource;
 use App\Models\Media;
 use App\Services\Media\MediaCropper;
 use App\Services\Media\MediaLibrary;
@@ -18,10 +16,9 @@ use App\Services\Media\MediaPlaces;
 use App\Services\Media\MediaService;
 use App\Services\Media\MediaUsage;
 use App\Support\Media\UploadRules;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Media library files: the list, the details drawer, editing and deletion.
@@ -41,13 +38,13 @@ class MediaController extends Controller
 
     /**
      * The library works like a file manager: a level shows its own files and
-     * subfolders (the folders prop), ?folder= opens a folder by path, without it —
+     * subfolders, ?folder= opens a folder by path, without it —
      * the root. Filters, sorting and page size live in MediaFilterRequest.
      *
      * typeCounts ignores the type filter (it labels the type switch) but respects
      * search, the open level and usage.
      */
-    public function index(MediaFilterRequest $request): Response|RedirectResponse
+    public function index(MediaFilterRequest $request): View|RedirectResponse
     {
         $filters = $request->filters();
 
@@ -57,26 +54,21 @@ class MediaController extends Controller
             return redirect()->route('admin.media.index', array_filter(['folder' => $nearest]));
         }
 
+        // "file" reopens the drawer after a save; page links must not carry it.
         $media = $this->library
             ->paginate($filters, $request->sortColumn(), $request->sortDirection(), $request->perPage())
-            ->withQueryString();
+            ->appends($request->except(['page', 'file']));
 
         if ($redirect = $this->redirectPastLastPage($media, $request)) {
             return $redirect;
         }
 
-        $usages = $this->usage->for($media->getCollection());
-        $media->through(fn (Media $item) => (new MediaResource($item, $usages[$item->id] ?? []))->resolve($request));
-
-        return Inertia::render('Media/Index', [
+        return view('admin.media.index', [
             'media' => $media,
+            'usages' => $this->usage->for($media->getCollection()),
             ...$request->sortProps(),
-            ...$request->perPageProps(),
-            'filters' => $filters->toArray(),
-            'folders' => array_map(
-                fn (array $folder) => (new MediaFolderResource($folder))->resolve($request),
-                $this->library->folders(),
-            ),
+            'filters' => $filters,
+            'folders' => $this->library->folders(),
             'typeCounts' => $this->library->typeCounts($filters),
             'uploadRules' => UploadRules::toArray(),
         ]);

@@ -15,7 +15,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -347,34 +346,31 @@ class MediaLibraryTest extends TestCase
         Media::create(['filename' => 'media/4.pdf', 'type' => 'document']);
         MediaFolder::create(['name' => 'Пустая']);
 
-        $this->get(route('admin.media.index', ['folder' => 'Баннеры', 'type' => 'image']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Media/Index')
-                ->has('media.data', 2)
-                ->where('filters.folder', 'Баннеры')
-                ->has('folders', 2)
-                ->where('folders.0.name', 'Баннеры')
-                ->where('folders.0.count', 3)
-                ->where('folders.1.name', 'Пустая')
-                ->where('folders.1.count', 0)
-                // Counts ignore the type filter but respect the folder.
-                ->where('typeCounts', ['document' => 1, 'image' => 2])
-                ->where('uploadRules.max_files', 10)
-                ->where('uploadRules.max_size_kb', 51200)
-                ->has('uploadRules.extensions')
-            );
+        $response = $this->get(route('admin.media.index', ['folder' => 'Баннеры', 'type' => 'image']))
+            ->assertOk()
+            ->assertViewIs('admin.media.index');
+        $this->assertCount(2, $response->viewData('media')->items());
+        $this->assertSame('Баннеры', $response->viewData('filters')->folder);
+        $this->assertSame(
+            [['Баннеры', 3], ['Пустая', 0]],
+            array_map(fn (array $entry) => [$entry['folder']->name, $entry['count']], $response->viewData('folders')),
+        );
+        // Counts ignore the type filter but respect the folder.
+        $typeCounts = $response->viewData('typeCounts');
+        ksort($typeCounts);
+        $this->assertSame(['document' => 1, 'image' => 2], $typeCounts);
+        $this->assertSame(10, $response->viewData('uploadRules')['max_files']);
+        $this->assertSame(51200, $response->viewData('uploadRules')['max_size_kb']);
+        $this->assertArrayHasKey('extensions', $response->viewData('uploadRules'));
 
         // The root lists only files outside any folder (the folders come separately).
-        $this->get(route('admin.media.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.filename', 'media/4.pdf')
-                ->where('typeCounts', ['document' => 1])
-            );
+        $response = $this->get(route('admin.media.index'));
+        $this->assertSame(['media/4.pdf'], collect($response->viewData('media')->items())->pluck('filename')->all());
+        $this->assertSame(['document' => 1], $response->viewData('typeCounts'));
 
         // Search at the root looks through every folder.
-        $this->get(route('admin.media.index', ['search' => 'pdf']))
-            ->assertInertia(fn (Assert $page) => $page->has('media.data', 2));
+        $response = $this->get(route('admin.media.index', ['search' => 'pdf']));
+        $this->assertCount(2, $response->viewData('media')->items());
 
         $this->get(route('admin.media.index', ['folder' => 'Нет такой']))
             ->assertRedirect(route('admin.media.index'));
@@ -390,16 +386,15 @@ class MediaLibraryTest extends TestCase
         Media::create(['filename' => 'media/top.webp', 'folder' => 'Баннеры', 'size' => 10]);
         Media::create(['filename' => 'media/deep.webp', 'folder' => 'Баннеры/2026', 'size' => 5]);
 
-        $this->get(route('admin.media.index', ['folder' => 'Баннеры/2026']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.filename', 'media/deep.webp')
-                ->where('folders.0.name', 'Баннеры')
-                ->where('folders.0.count', 1)
-                ->where('folders.0.subfolders', 1)
-                ->where('folders.0.total', 2)
-                ->where('folders.0.size', 15)
-                ->where('folders.1.name', 'Баннеры/2026'));
+        $response = $this->get(route('admin.media.index', ['folder' => 'Баннеры/2026']))->assertOk();
+        $this->assertSame(['media/deep.webp'], collect($response->viewData('media')->items())->pluck('filename')->all());
+        [$parent, $child] = $response->viewData('folders');
+        $this->assertSame('Баннеры', $parent['folder']->name);
+        $this->assertSame(1, $parent['count']);
+        $this->assertSame(1, $parent['subfolders']);
+        $this->assertSame(2, $parent['total']);
+        $this->assertSame(15, $parent['size']);
+        $this->assertSame('Баннеры/2026', $child['folder']->name);
 
         // Renaming moves the subfolders and their files along.
         $this->patch(route('admin.media.folders.rename'), ['folder' => 'Баннеры', 'name' => 'Афиши'])->assertSessionHasNoErrors();
@@ -429,9 +424,9 @@ class MediaLibraryTest extends TestCase
         $this->assertTrue(MediaFolder::where('name', 'Баннеры')->exists());
         $this->assertSame(1, ActivityLog::where('action', 'folder_created')->count());
 
-        $this->get(route('admin.media.index', ['folder' => 'Баннеры']))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('media.data', 0)->where('filters.folder', 'Баннеры'));
+        $response = $this->get(route('admin.media.index', ['folder' => 'Баннеры']))->assertOk();
+        $this->assertCount(0, $response->viewData('media')->items());
+        $this->assertSame('Баннеры', $response->viewData('filters')->folder);
 
         $this->post(route('admin.media.folders.store'), ['name' => 'Баннеры'])->assertSessionHasErrors('name');
         $this->post(route('admin.media.folders.store'), ['name' => 'a/b'])->assertSessionHasErrors('name');
@@ -482,13 +477,18 @@ class MediaLibraryTest extends TestCase
         app(Settings::class)->set('general', 'favicon', $icon->url());
         app(Settings::class)->set('seo', 'og_image', $og->url());
 
-        $this->get(route('admin.media.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('media.data.0.id', $free->id)
-                ->where('media.data.0.usages', [])
-                ->where('media.data.1.usages', ['OG-изображение'])
-                ->where('media.data.2.usages', ['Фавикон'])
-            );
+        $response = $this->get(route('admin.media.index'))->assertOk();
+        $this->assertSame([$free->id, $og->id, $icon->id], collect($response->viewData('media')->items())->pluck('id')->all());
+        $usages = $response->viewData('usages');
+        $this->assertSame([], $usages[$free->id] ?? []);
+        $this->assertSame(['OG-изображение'], $usages[$og->id]);
+        $this->assertSame(['Фавикон'], $usages[$icon->id]);
+
+        // The "in use" badge of each card names the places.
+        $badge = fn (Media $media) => $this->htmlValues($response, sprintf('//li[@data-id="%d"]//*[contains(@class, "media-card-badge")]/@title', $media->id));
+        $this->assertSame([], $badge($free));
+        $this->assertSame(['Используется: OG-изображение'], $badge($og));
+        $this->assertSame(['Используется: Фавикон'], $badge($icon));
 
         $this->getJson(route('admin.media.show', $icon))->assertJsonPath('usages', ['Фавикон']);
     }
@@ -501,15 +501,12 @@ class MediaLibraryTest extends TestCase
         $free = Media::create(['filename' => 'media/free.webp', 'type' => 'image']);
         app(Settings::class)->set('general', 'favicon', $icon->url());
 
-        $this->get(route('admin.media.index', ['usage' => 'used']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.id', $icon->id)
-                ->where('filters.usage', 'used'));
-        $this->get(route('admin.media.index', ['usage' => 'unused']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.id', $free->id));
+        $response = $this->get(route('admin.media.index', ['usage' => 'used']))->assertOk();
+        $this->assertSame([$icon->id], collect($response->viewData('media')->items())->pluck('id')->all());
+        $this->assertSame('used', $response->viewData('filters')->usage?->value);
+
+        $response = $this->get(route('admin.media.index', ['usage' => 'unused']));
+        $this->assertSame([$free->id], collect($response->viewData('media')->items())->pluck('id')->all());
     }
 
     public function test_a_duplicate_upload_is_skipped_and_reported_by_the_poll(): void
@@ -635,10 +632,9 @@ class MediaLibraryTest extends TestCase
         $this->get(route('admin.media.index', ['type' => 'bogus']))->assertSessionHasErrors('type');
         $this->get(route('admin.media.index', ['usage' => 'bogus']))->assertSessionHasErrors('usage');
 
-        $this->get(route('admin.media.index', ['search' => '  cat  ', 'type' => 'image']))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('filters', ['search' => 'cat', 'type' => 'image', 'folder' => '', 'usage' => ''])
-                ->has('uploadRules.extensions'));
+        $response = $this->get(route('admin.media.index', ['search' => '  cat  ', 'type' => 'image']))->assertOk();
+        $this->assertSame(['search' => 'cat', 'type' => 'image', 'folder' => '', 'usage' => ''], $response->viewData('filters')->toArray());
+        $this->assertArrayHasKey('extensions', $response->viewData('uploadRules'));
+        $this->assertSame(['cat'], $this->htmlValues($response, '//input[@name="search"]/@value'));
     }
 }

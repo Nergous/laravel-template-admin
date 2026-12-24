@@ -170,6 +170,10 @@ are kept. Ordinary restarts without a code change go without `RUN_MIGRATIONS`.
   docker compose exec app tar -czf - -C storage/app/public . > media-$(date +%F).tar.gz
   ```
 
+  The media files can also be downloaded from the backups page with "Скачать медиа
+  (ZIP)" (`backups.download`); unpacked into `storage/app/public` it restores the
+  `media/` folder.
+
 ## 6. Restoring a backup
 
 ```bash

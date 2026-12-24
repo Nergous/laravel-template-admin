@@ -1,0 +1,35 @@
+/* resources/css/admin/components/_empty-state.css */
+
+/* ---------- ПУСТОЕ СОСТОЯНИЕ ---------- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-12) var(--space-6);
+    color: var(--color-text-muted);
+}
+
+.empty-state-icon {
+    margin-bottom: var(--space-4);
+    color: var(--color-gray-400);
+}
+
+.empty-state-icon svg {
+    width: 3rem;
+    height: 3rem;
+}
+
+.empty-state-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-medium);
+    color: var(--color-text-base);
+    margin-bottom: var(--space-2);
+}
+
+.empty-state-description {
+    font-size: var(--text-sm);
+    max-width: 24rem;
+    margin-bottom: var(--space-6);
+}

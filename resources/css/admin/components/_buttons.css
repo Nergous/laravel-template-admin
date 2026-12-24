@@ -1,0 +1,356 @@
+/* ---------- БАЗОВАЯ КНОПКА ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4); /* ~10px 16px */
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    line-height: 1.5;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    white-space: nowrap;
+    user-select: none;
+    gap: var(--space-2);
+}
+
+/* Иконка не выше строки текста: кнопки с иконкой и без неё одной высоты */
+.btn svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Фокус — для доступности */
+.btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Отключённое состояние */
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ---------- ВАРИАНТЫ ЦВЕТОВ ---------- */
+
+/* Primary — основное действие */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-color: var(--color-primary);
+}
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+/* Secondary — второстепенное */
+.btn-secondary {
+    background-color: var(--color-gray-200);
+    color: var(--color-text-base);
+    border-color: var(--color-gray-200);
+}
+.btn-secondary:hover {
+    background-color: var(--color-gray-300);
+    border-color: var(--color-gray-300);
+}
+/* Danger — удаление / опасное действие */
+.btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+    border-color: var(--color-danger);
+}
+.btn-danger:hover {
+    background-color: var(--color-danger-dark);
+    border-color: var(--color-danger-dark);
+}
+
+/* Success — восстановление, подтверждение */
+.btn-success {
+    background-color: var(--color-success);
+    color: var(--color-white);
+    border-color: var(--color-success);
+}
+.btn-success:hover {
+    background-color: var(--color-success-dark);
+    border-color: var(--color-success-dark);
+}
+
+/* Outline — прозрачная с обводкой */
+.btn-outline {
+    background-color: transparent;
+    color: var(--color-text-base);
+    border-color: var(--color-border);
+}
+.btn-outline:hover {
+    background-color: var(--color-background-alt);
+    border-color: var(--color-gray-300);
+}
+
+/* Ghost — без фона и без границы */
+.btn-ghost {
+    background-color: transparent;
+    color: var(--color-text-base);
+    border-color: transparent;
+}
+.btn-ghost:hover {
+    background-color: var(--color-background-alt);
+}
+
+/* Ghost-danger — для кнопок удаления в таблицах */
+.btn-ghost.text-danger:hover {
+    background-color: var(--color-danger-bg);
+}
+
+/* Ghost-success — для кнопок восстановления в таблицах */
+.btn-ghost.text-success:hover {
+    background-color: var(--color-success-bg);
+}
+
+/* ---------- РАЗМЕРЫ ---------- */
+
+/* Маленькая кнопка (для таблиц, карточек) */
+.btn-sm {
+    padding: var(--space-1) var(--space-2); /* ~4px 8px */
+    font-size: var(--text-xs);
+    border-radius: var(--radius-md);
+}
+
+/* Большая кнопка */
+.btn-lg {
+    padding: var(--space-3) var(--space-6); /* ~12px 24px */
+    font-size: var(--text-base);
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- КНОПКИ-ИКОНКИ ---------- */
+
+/* Квадратная кнопка только с иконкой */
+.btn-icon {
+    position: relative;
+    padding: 0;
+    width: 2.25rem; /* 36px */
+    height: 2.25rem; /* 36px */
+    border-radius: var(--radius-lg);
+}
+.btn-icon svg {
+    width: 1.125rem; /* 18px */
+    height: 1.125rem; /* 18px */
+}
+
+/* Маленькая квадратная кнопка */
+.btn-icon-sm {
+    padding: 0;
+    width: 2rem; /* 32px */
+    height: 2rem; /* 32px */
+    border-radius: var(--radius-md);
+}
+
+.btn-icon-sm:hover {
+    border: 1px solid;
+}
+
+.btn-icon-sm svg {
+    width: 1rem; /* 16px */
+    height: 1rem; /* 16px */
+}
+
+/* ---------- КНОПКА С БЕЙДЖЕМ (счётчиком) ---------- */
+.btn-icon-badge {
+    position: absolute;
+    top: -0.25rem; /* -4px */
+    right: -0.25rem; /* -4px */
+    min-width: 1.125rem; /* 18px */
+    height: 1.125rem; /* 18px */
+    padding: 0 0.3125rem; /* 0 5px */
+    border-radius: var(--radius-full);
+    background-color: var(--color-danger);
+    color: var(--color-white);
+    font-size: 0.6875rem; /* 11px */
+    font-weight: var(--font-bold);
+    line-height: 1.125rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ---------- УТИЛИТЫ ДЛЯ КНОПОК (опционально) ---------- */
+.btn-block {
+    width: 100%;
+}
+
+.btn-rounded {
+    border-radius: var(--radius-full);
+}
+
+/* ---------- SCROLL TO TOP ---------- */
+.scroll-to-top {
+    position: fixed;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary);
+    color: var(--color-white);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1rem);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: var(--z-sticky);
+}
+
+.scroll-to-top.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.scroll-to-top:hover {
+    background: var(--color-primary-dark);
+}
+
+.scroll-to-top svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Если bulk-bar активен — сдвигаем кнопку выше, чтобы не перекрывалась */
+body.bulk-active .scroll-to-top {
+    bottom: 6rem;
+}
+
+/* ---------- TOOLTIP (CSS-only) ---------- */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + var(--space-1));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-gray-900);
+    color: var(--color-white);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease 0.3s;
+    z-index: var(--z-sticky);
+}
+
+[data-tooltip]:hover::before,
+[data-tooltip]:focus-visible::before {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    [data-tooltip]::before {
+        display: none;
+    }
+}
+
+/* ---------- LOADING-СОСТОЯНИЕ ---------- */
+.btn.is-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.btn.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    margin-left: -0.5rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.6s linear infinite;
+    color: var(--color-white);
+}
+
+.btn-secondary.is-loading::after,
+.btn-ghost.is-loading::after,
+.btn-outline.is-loading::after {
+    color: var(--color-text-base);
+}
+
+@keyframes btn-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*                   МОБИЛЬНЫЕ TOUCH-TARGETS ≥ 44×44 (< 640px)                  */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 39.9375rem) {
+    .btn {
+        min-height: 2.75rem;
+        padding: var(--space-2) var(--space-4);
+    }
+
+    .btn-icon {
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .btn-icon svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .btn-icon-sm {
+        width: 2.75rem;
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .btn-icon-sm svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .btn-sm {
+        min-height: 2.75rem;
+        padding: var(--space-1) var(--space-3);
+    }
+
+    /* Убрать hover на тач — он залипает после тапа */
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .btn-danger:hover,
+    .btn-success:hover,
+    .btn-outline:hover,
+    .btn-ghost:hover {
+        background-color: inherit;
+        border-color: inherit;
+    }
+
+    .btn-primary:active { background-color: var(--color-primary-dark); }
+    .btn-secondary:active { background-color: var(--color-gray-300); }
+    .btn-danger:active { background-color: var(--color-danger-dark); }
+    .btn-success:active { background-color: var(--color-success-dark); }
+    .btn-outline:active,
+    .btn-ghost:active { background-color: var(--color-background-alt); }
+}

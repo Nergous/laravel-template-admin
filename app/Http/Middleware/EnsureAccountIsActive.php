@@ -27,7 +27,7 @@ class EnsureAccountIsActive
 
         $this->login->endSession($request->session());
 
-        if ($request->expectsJson() && ! $request->inertia()) {
+        if ($request->expectsJson()) {
             abort(401);
         }
 

@@ -1,10 +1,11 @@
 # JSON endpoints
 
-The admin panel is a server-driven **Inertia** application. Most routes return
-an Inertia page or a redirect with flash messages and validation errors (see
+The admin panel is a server-rendered **Blade** application. Most routes return
+an HTML page or a redirect with flash messages and validation errors (see
 [response-conventions.md](response-conventions.md)). This file describes the
-routes that the Vue code calls directly with `fetch`/XHR and that answer with
-JSON (or an empty 204), plus the payload contract of the bulk actions.
+routes that the admin scripts (`resources/js/admin`) call directly with
+`fetch`/XHR and that answer with JSON (or an empty 204), plus the payload
+contract of the bulk actions.
 
 ## Authentication
 
@@ -12,23 +13,22 @@ Every endpoint below lives under `/admin/*` and uses the admin session, not a
 token:
 
 - the request carries the session cookie of the page;
-- `POST`/`PUT`/`PATCH`/`DELETE` need a CSRF token. The frontend sends
-  `X-XSRF-TOKEN` read from the `XSRF-TOKEN` cookie on every request
-  (`resources/js/lib/csrf.ts`); the `csrf-token` meta tag is only a fallback;
+- `POST`/`PUT`/`PATCH`/`DELETE` need a CSRF token. The scripts send
+  `X-CSRF-TOKEN` read from the `<meta name="csrf-token">` of the page, together
+  with `Accept: application/json` and `X-Requested-With`;
 - the route group also runs `AuthenticateSession` and `EnsureAccountIsActive`
   (blocked accounts are signed out);
 - permissions are checked by route middleware, see
   [permissions-matrix.md](permissions-matrix.md).
 
-All calls go through `apiFetch()` (`resources/js/lib/api.ts`), except the
-upload in `useMediaUpload.ts`, which uses `XMLHttpRequest` for the progress
-bar. Error handling of both is described in
+All calls go through `request()` (`resources/js/admin/lib/http.js`), except the
+uploads in `lib/upload.js`, which use `XMLHttpRequest` for the progress bar.
+Error handling of both is described in
 [response-conventions.md](response-conventions.md#csrf-and-419).
 
-These endpoints are an internal contract between controllers and Vue, not a
-public API. Payloads are built by API Resources (`app/Http/Resources`) and use
-**snake_case** keys; the matching TypeScript types are in
-`resources/js/admin/types.ts`.
+These endpoints are an internal contract between controllers and scripts, not a
+public API. Keys are **snake_case**; the media payloads are built by API
+Resources (`app/Http/Resources`).
 
 ## Summary
 
@@ -42,14 +42,15 @@ public API. Payloads are built by API Resources (`app/Http/Resources`) and use
 | GET | `/admin/media/{media}` | `media.view` | file details |
 | POST | `/admin/media/{media}/replace` | `media.edit` | `{ queued: 1, batch }` |
 | POST | `/admin/media/{media}/crop` | `media.edit` | file details |
+| PATCH | `/admin/permissions/matrix` | `permissions.edit` | `{ message }` |
+| PATCH | `/admin/permissions/matrix/bulk` | `permissions.edit` | `{ message }` |
 
 ---
 
 ## GET `/admin/search` — global search (Cmd+K)
 
 `SearchController` (invokable) on top of `App\Services\System\GlobalSearch`.
-Consumer: `layouts/partials/AdminCommandPalette.vue`. `resources/js/lib/csrf.ts`
-also calls it with an empty query to get a fresh `XSRF-TOKEN` cookie after a 419.
+Consumer: `resources/js/admin/modules/global-search.js`.
 
 **Request:** `q` (`GlobalSearchRequest`, at most 100 characters; a longer query
 gets 422). Queries shorter than 2 characters return `{ "results": [] }`;
@@ -90,15 +91,14 @@ entity, add a private method to `GlobalSearch` and one line to `find()`.
 ## POST `/admin/session/ping` — keep the session alive
 
 `SessionPingController`. Returns `204 No Content`; any authenticated request
-extends the session. `useSessionTimeout.ts` calls it while the user works on one
-page and when they choose to stay signed in from the expiry warning.
+extends the session. `modules/session-timeout.js` calls it while the user works
+on one page and when they choose to stay signed in from the expiry warning.
 
 ---
 
 ## Media library
 
-Consumers: `composables/useMediaUpload.ts`, `pages/Media/Partials/*`,
-`components/MediaPicker.vue`.
+Consumers: `lib/upload.js`, `pages/media.js`, `widgets/picker.js`.
 
 ### POST `/admin/media` — queue an upload
 
@@ -130,8 +130,8 @@ logs `upload_duplicate` pointing at the existing record and leaves that record
 where it is (it is not moved into the chosen folder).
 
 **Errors:** 422 (format, size, count, resolution, unknown folder), 403 without
-`media.upload`. The XHR upload does not retry a 419 or 401: it sends the user to
-the login page.
+`media.upload`. The XHR upload does not retry a 419 or 401: it opens the
+"Сессия истекла" dialog.
 
 ### GET `/admin/media/poll?batch=<uuid>` — upload progress
 
@@ -175,7 +175,8 @@ the login page.
 - `filename` is the path on the media disk. `created_at` is ISO-8601 UTC; the
   client formats it in the display time zone.
 
-The client polls for up to 3 minutes, with a delay growing from 1 to 10 seconds.
+The client polls for up to 3 minutes, with a delay growing from 0.5 to 10
+seconds.
 
 ### GET `/admin/media/browse` — media picker
 
@@ -248,21 +249,40 @@ contract below.
 
 ---
 
+## Permission matrix
+
+`PermissionController`, consumer `resources/js/admin/pages/permissions.js`. Both
+routes require `permissions.edit` (route middleware and FormRequest).
+
+| Route | Body |
+| ----- | ---- |
+| `PATCH /admin/permissions/matrix` | `{ "role_id": 3, "permission": "users.view", "granted": true }` (`TogglePermissionRequest`) |
+| `PATCH /admin/permissions/matrix/bulk` | `{ "role_ids": [3, 4], "permissions": ["users.view"], "granted": false }` (`BulkTogglePermissionsRequest`) |
+
+**Response** `200`: `{ "message": "Матрица доступа обновлена" }`; the bulk
+route adds the number of changed roles
+(`"Матрица доступа обновлена. Изменено ролей: 2"`). A rule violation (the
+superadmin role, a role above the actor) is a 422. Without
+`Accept: application/json` the routes redirect back with the same message as a
+flash.
+
+---
+
 ## Bulk action payloads
 
-Bulk actions are form submissions (Inertia visits) that redirect back with a
-summary flash such as `"Удалено: 5. Пропущено: 2 (причина)"`. Records the actor
-may not touch are skipped and counted; they never fail the whole request.
+Bulk actions are ordinary form submissions that redirect back with a summary
+flash such as `"Удалено: 5. Пропущено: 2 (причина)"`. Records the actor may not
+touch are skipped and counted; they never fail the whole request.
 
-The selection is sent **flat** (`composables/useBulkSelection.ts`) and
+The selection is sent **flat** (`resources/js/admin/modules/bulk-select.js`) and
 validated by a `App\Http\Requests\SelectionRequest` subclass:
 
-- picked rows: `{ "ids": [1, 2, 3] }`, at most **500** ids
+- picked rows: `ids[]=1&ids[]=2`, at most **500** ids
   (`SelectionRequest::MAX_IDS`);
-- every row matching the list: `{ "all": true, ...filters }`, where the filter
-  keys are the list's own query parameters. "All matching" covers every page.
-  The filters are validated strictly (an unknown role name or type is a 422), so
-  a typo cannot widen the selection.
+- every row matching the list: `all=1` plus the filters, where the filter keys
+  are the list's own query parameters (a multi-value filter as `name[]`). "All
+  matching" covers every page. The filters are validated strictly (an unknown
+  role name or type is a 422), so a typo cannot widen the selection.
 
 The services resolve the selection with `App\Support\Selection`, which walks the
 records in chunks of 200 by id inside one transaction, one model at a time (so

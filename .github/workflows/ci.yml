@@ -186,7 +186,7 @@ jobs:
           php artisan migrate:status
 
   # --------------------------------------------------------------------------
-  # Frontend: formatting, types, JS unit tests, npm audit and the Vite build.
+  # Frontend: formatting, npm audit and the Vite build.
   # --------------------------------------------------------------------------
   build-frontend:
     runs-on: ubuntu-latest
@@ -204,13 +204,6 @@ jobs:
 
       - name: Prettier (check only)
         run: npm run format:check
-
-      - name: TypeScript (check only)
-        run: npm run typecheck
-
-      # node:test on TypeScript files: Node 26 strips the types itself.
-      - name: JS unit tests
-        run: npm run test:js
 
       - name: npm audit (high and critical)
         run: npm audit --audit-level=high

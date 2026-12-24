@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /** Ending sessions from the profile, and the attempt limit on password checks. */
@@ -139,16 +138,20 @@ class AuthSessionSecurityTest extends TestCase
             'last_activity' => 1_700_000_000,
         ]);
 
-        $this->actingAs($user)->get(route('admin.profile.show'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('sessions', 1)
-                ->where('sessions.0.key', hash_hmac('sha256', 'other-device', (string) config('app.key')))
-                ->where('sessions.0.ip', '10.0.0.1')
-                ->where('sessions.0.agent', str_repeat('a', 160).'...')
-                ->where('sessions.0.last_active_at', '2023-11-14T22:13:20+00:00')
-                ->where('sessions.0.current', false)
-                ->missing('sessions.0.id')
-            );
+        $response = $this->actingAs($user)->get(route('admin.profile.show'))
+            ->assertOk()
+            ->assertViewIs('admin.profile.index')
+            ->assertSee('10.0.0.1')
+            ->assertDontSee('other-device');
+
+        $sessions = $response->viewData('sessions');
+        $this->assertCount(1, $sessions);
+        $this->assertSame(hash_hmac('sha256', 'other-device', (string) config('app.key')), $sessions[0]['key']);
+        $this->assertSame('10.0.0.1', $sessions[0]['ip']);
+        $this->assertSame(str_repeat('a', 160).'...', $sessions[0]['agent']);
+        $this->assertSame('2023-11-14T22:13:20+00:00', $sessions[0]['last_active_at']);
+        $this->assertFalse($sessions[0]['current']);
+        $this->assertArrayNotHasKey('id', $sessions[0]);
     }
 
     public function test_password_checking_profile_actions_are_rate_limited(): void

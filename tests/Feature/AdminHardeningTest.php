@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Events\ActivityOccurred;
-use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\ActivityLog;
 use App\Models\Media;
 use App\Models\Role;
@@ -244,15 +243,5 @@ class AdminHardeningTest extends TestCase
         $this->assertStringContainsString('content="noindex, nofollow"', $html);
         $this->assertStringContainsString('content="https://acme.test/storage/media/cover.webp"', $html);
         $this->assertStringContainsString('rel="canonical" href="https://acme.test/"', $html);
-    }
-
-    public function test_inertia_shared_props_are_built_for_admin_routes_only(): void
-    {
-        $router = app('router');
-        $middleware = fn (string $name) => $router->gatherRouteMiddleware($router->getRoutes()->getByName($name));
-
-        $this->assertContains(HandleInertiaRequests::class, $middleware('login'));
-        $this->assertContains(HandleInertiaRequests::class, $middleware('admin.dashboard'));
-        $this->assertNotContains(HandleInertiaRequests::class, $middleware('robots'));
     }
 }

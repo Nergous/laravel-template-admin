@@ -1,0 +1,341 @@
+/* resources/css/admin/modal.css */
+
+/* ---------- БАЗОВЫЙ МОДАЛ (OVERLAY) ---------- */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--modal-overlay-bg);
+    z-index: var(--modal-z-index);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: var(--space-4);
+    opacity: 0;
+    pointer-events: none;
+    /* visibility — чтобы закрытая модалка выпала из Tab-порядка и дерева доступности:
+       иначе до невидимой кнопки «Удалить» можно было дойти с клавиатуры.
+       Скрываем после окончания fade (задержка = длительности перехода). */
+    visibility: hidden;
+    transition: opacity var(--modal-transition), visibility 0s linear 300ms;
+    overflow-y: auto;
+}
+
+/* Центрирование по вертикали на десктопе */
+@media (min-width: 40rem) {
+    .modal {
+        align-items: center;
+        padding: var(--space-6);
+    }
+}
+
+.modal.show {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity var(--modal-transition);
+}
+
+/* ---------- СОДЕРЖИМОЕ МОДАЛКИ ---------- */
+.modal-content {
+    background: var(--modal-content-bg);
+    padding: var(--modal-padding);
+    width: 100%;
+    max-width: var(--modal-width-md);
+    border-radius: var(--modal-border-radius);
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-20px);
+    opacity: 0;
+    transition:
+        transform var(--modal-transition),
+        opacity var(--modal-transition);
+    word-break: break-word;
+}
+
+.modal.show .modal-content {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Размеры модалок */
+.modal-sm .modal-content {
+    max-width: var(--modal-width-sm);
+}
+
+.modal-lg .modal-content {
+    max-width: var(--modal-width-lg);
+}
+
+.modal-full .modal-content {
+    max-width: calc(100vw - var(--space-8));
+    max-height: calc(100vh - var(--space-8));
+    overflow-y: auto;
+}
+
+/* ---------- ЗАГОЛОВОК ---------- */
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+    gap: var(--space-4);
+}
+
+.modal-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--color-text-base);
+    line-height: var(--leading-tight);
+    margin: 0;
+}
+
+.modal-close {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    margin: calc(-1 * var(--space-2));
+    margin-left: 0;
+}
+
+.modal-close:hover {
+    background-color: var(--color-background-alt);
+    color: var(--color-text-base);
+}
+
+.modal-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* ---------- ТЕЛО ---------- */
+.modal-body {
+    color: var(--color-text-base);
+    line-height: var(--leading-normal);
+}
+
+.modal-body p {
+    margin-bottom: var(--space-3);
+}
+
+.modal-body p:last-child {
+    margin-bottom: 0;
+}
+
+/* Текст с иконкой (для предупреждений) */
+.modal-message {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+}
+
+.modal-message-icon {
+    flex-shrink: 0;
+    color: var(--color-warning);
+}
+
+.modal-message-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.modal-message.danger .modal-message-icon {
+    color: var(--color-danger);
+}
+
+.modal-message.success .modal-message-icon {
+    color: var(--color-success);
+}
+
+.modal-message.info .modal-message-icon {
+    color: var(--color-info);
+}
+
+/* ---------- ПОДВАЛ С КНОПКАМИ ---------- */
+.modal-footer {
+    margin-top: var(--space-6);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+/* Выравнивание кнопок */
+.modal-footer-left {
+    margin-right: auto;
+}
+
+.modal-footer-center {
+    justify-content: center;
+}
+
+.modal-footer-space-between {
+    justify-content: space-between;
+}
+
+/* ---------- ЦЕНТРИРОВАННЫЙ ТЕКСТ (для confirm) ---------- */
+.modal-content.text-center {
+    text-align: center;
+}
+
+.modal-content.text-center .modal-footer {
+    justify-content: center;
+}
+
+/* ---------- УСТАРЕВШИЕ КЛАССЫ (для обратной совместимости) ---------- */
+#deleteModal,
+#bulkDeleteModal {
+    /* Наследуют от .modal */
+}
+
+#deleteModal .modal-content,
+#bulkDeleteModal .modal-content {
+    text-align: center;
+}
+
+#deleteModal .modal-buttons,
+#bulkDeleteModal .modal-buttons {
+    margin-top: var(--space-5);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+}
+
+#deleteModal .modal-buttons .btn,
+#bulkDeleteModal .modal-buttons .btn {
+    min-width: 5.625rem; /* 90px */
+}
+
+/* ---------- АНИМАЦИИ (дополнительные) ---------- */
+
+/* Появление с зумом */
+.modal.zoom .modal-content {
+    transform: scale(0.95);
+}
+
+.modal.zoom.show .modal-content {
+    transform: scale(1);
+}
+
+/* Слайд сверху */
+.modal.slide .modal-content {
+    transform: translateY(-50px);
+}
+
+.modal.slide.show .modal-content {
+    transform: translateY(0);
+}
+
+/* Без анимации контента */
+.modal.fade .modal-content {
+    transform: none;
+    transition: opacity var(--modal-transition);
+}
+
+/* ---------- УТИЛИТЫ ДЛЯ МОДАЛОК ---------- */
+.modal-scrollable .modal-content {
+    max-height: calc(100vh - var(--space-16));
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-scrollable .modal-body {
+    overflow-y: auto;
+    padding-right: var(--space-2);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*                     АДАПТИВ МОДАЛОК: BOTTOM-SHEET (< 640px)                 */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 39.9375rem) {
+    .modal {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-content {
+        max-width: 100%;
+        width: 100%;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        max-height: 92vh;
+        overflow-y: auto;
+        padding: var(--space-5);
+        transform: translateY(100%);
+    }
+
+    .modal.show .modal-content {
+        transform: translateY(0);
+    }
+
+    .modal-sm .modal-content,
+    .modal-lg .modal-content,
+    .modal-full .modal-content {
+        max-width: 100%;
+    }
+
+    .modal-footer,
+    .modal-buttons {
+        flex-direction: column-reverse;
+        width: 100%;
+        gap: var(--space-2);
+    }
+
+    .modal-footer .btn,
+    .modal-buttons .btn {
+        width: 100%;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    /* Drag-handle visual сверху */
+    .modal-content::before {
+        content: "";
+        display: block;
+        width: 2.5rem;
+        height: 0.25rem;
+        background: var(--color-gray-300);
+        border-radius: 9999px;
+        margin: 0 auto var(--space-4) auto;
+    }
+}
+
+/* ---------- HOTKEYS HELP ---------- */
+.hotkeys-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+}
+
+.hotkeys-list dt {
+    margin: 0;
+}
+
+.hotkeys-list dd {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+kbd {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    background: var(--color-background-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-base);
+    box-shadow: 0 1px 0 var(--color-border);
+}

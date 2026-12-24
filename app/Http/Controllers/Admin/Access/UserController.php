@@ -11,8 +11,6 @@ use App\Http\Requests\Access\ExportUsersRequest;
 use App\Http\Requests\Access\StoreUserRequest;
 use App\Http\Requests\Access\UpdateUserRequest;
 use App\Http\Requests\Access\UserFilterRequest;
-use App\Http\Resources\Access\UserDetailsResource;
-use App\Http\Resources\Access\UserResource;
 use App\Http\Resources\System\ActivityLogResource;
 use App\Http\Responses\TableDownload;
 use App\Models\ActivityLog;
@@ -21,18 +19,17 @@ use App\Models\User;
 use App\Services\Access\UserService;
 use App\Services\System\ActivityLogLabels;
 use App\Services\System\ActivityLogService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * User management: list, CRUD, bulk actions and export. The trash has its own
  * controller (UserTrashController).
  *
  * The controller handles HTTP: it takes validated input from form requests,
- * builds the Inertia props and redirects. Access is defined by the routes
+ * passes data to the views and redirects. Access is defined by the routes
  * (users.* permissions, UserPolicy via "can:update,user") and DestroyUserRequest;
  * domain rules (transactions, syncRoles, no demoting or deleting oneself) live
  * in App\Services\Access\UserService, export in App\Exports\UserExport.
@@ -45,37 +42,34 @@ class UserController extends Controller
      * User list with search, role and status filters, sorting, the role list
      * for the filter and the trash counter.
      */
-    public function index(UserFilterRequest $request, UserExport $export): Response|RedirectResponse
+    public function index(UserFilterRequest $request, UserExport $export): View|RedirectResponse
     {
         $users = $this->users->listQuery($request->filters())
             ->with(['roles.permissions', 'permissions'])
             ->orderBy($request->sortColumn(), $request->sortDirection())
             ->orderBy('id')
             ->paginate($request->perPage())
-            ->withQueryString()
-            ->through(fn (User $user) => (new UserResource($user))->resolve($request));
+            ->withQueryString();
 
         if ($redirect = $this->redirectPastLastPage($users, $request)) {
             return $redirect;
         }
 
-        return Inertia::render('Users/Index', [
+        return view('admin.users.index', [
             'users' => $users,
-            'roles' => Role::orderBy('name')->pluck('name', 'name')->toArray(), // ['admin'=>'admin', ...] — for the filter
-            'withoutRolesValue' => User::WITHOUT_ROLES,
+            'roles' => Role::orderBy('name')->pluck('name', 'name')->all(),
             'trashedCount' => User::onlyTrashed()->count(),
             ...$request->sortProps(),
-            ...$request->perPageProps(),
-            'filters' => $request->only('search', 'role', 'status'),
             'exportColumns' => $export->options(),
         ]);
     }
 
-    public function create(): Response
+    public function create(): View
     {
-        return Inertia::render('Users/FormPage', [
-            'mode' => 'create',
+        return view('admin.users.form', [
+            'user' => null,
             'allRoles' => $this->roleOptions(),
+            'isSelf' => false,
         ]);
     }
 
@@ -89,11 +83,10 @@ class UserController extends Controller
             ->with('success', 'Пользователь успешно создан');
     }
 
-    public function edit(Request $request, User $user): Response
+    public function edit(Request $request, User $user): View
     {
-        return Inertia::render('Users/FormPage', [
-            'mode' => 'edit',
-            'user' => (new UserDetailsResource($user->load(['roles:id,name,description', 'creator:id,name', 'editor:id,name'])))->resolve($request),
+        return view('admin.users.form', [
+            'user' => $user->load(['roles:id,name,description', 'creator:id,name', 'editor:id,name']),
             'allRoles' => $this->roleOptions(),
             'isSelf' => $request->user()->is($user),
         ]);
@@ -170,16 +163,16 @@ class UserController extends Controller
      * User page. With the activity-log.view permission it also shows the latest
      * entries where the user is the author or the subject.
      */
-    public function show(Request $request, User $user, ActivityLogService $log, ActivityLogLabels $labels): Response
+    public function show(Request $request, User $user, ActivityLogService $log, ActivityLogLabels $labels): View
     {
         $user->load(['roles.permissions', 'permissions', 'creator:id,name', 'editor:id,name']);
         $canViewActivity = $request->user()?->can('activity-log.view') === true;
         $activity = $canViewActivity
-            ? $log->latestInvolving($user, 15)->map(fn (ActivityLog $entry) => (new ActivityLogResource($entry, $labels))->resolve($request))
+            ? $log->latestInvolving($user, 15)->map(fn (ActivityLog $entry) => (new ActivityLogResource($entry, $labels))->resolve($request))->all()
             : [];
 
-        return Inertia::render('Users/Show', [
-            'user' => (new UserDetailsResource($user))->resolve($request),
+        return view('admin.users.show', [
+            'user' => $user,
             'isSelf' => $request->user()->is($user),
             'activity' => $activity,
             'activityLinks' => $canViewActivity ? [

@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -13,7 +13,7 @@ class ActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_index_renders_inertia_page(): void
+    public function test_index_renders_page(): void
     {
         Permission::findOrCreate('activity-log.view', 'web');
         $user = User::factory()->create();
@@ -21,10 +21,9 @@ class ActivityLogTest extends TestCase
 
         $this->actingAs($user)
             ->get('/admin/activity-log')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('ActivityLog/Index')
-                ->has('logs.data')
-            );
+            ->assertOk()
+            ->assertViewIs('admin.activity-log.index')
+            ->assertViewHas('logs', fn ($logs) => $logs instanceof LengthAwarePaginator);
     }
 
     public function test_clear_forbidden_without_delete_permission(): void

@@ -8,8 +8,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * A session list row on the profile page (Profile/Index.vue). Expects a row
- * from AccountSessions::list(); current — the session of this request.
+ * A session list row on the profile page. Expects a row from
+ * AccountSessions::list(); current — the session of this request.
  *
  * @property-read object{id: string, key: string, ip_address: string|null, user_agent: string|null, last_activity: int} $resource
  */

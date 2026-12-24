@@ -4,9 +4,9 @@ namespace App\Exceptions;
 
 use App\Support\Site\SiteRequest;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
-use Inertia\ResponseFactory as InertiaResponseFactory;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -17,27 +17,25 @@ use Throwable;
  *
  * There is no public site: an unknown address outside the admin panel (a page
  * request, not JSON) redirects to /admin, even with APP_DEBUG=true. When
- * debugging is off (as in production) a styled Inertia Error page replaces the
+ * debugging is off (as in production) a styled admin error page replaces the
  * default Symfony screen; in local/dev (APP_DEBUG=true) nothing is substituted —
- * a real stack trace is needed. Pure JSON responses (search, polling) are left
- * as is: an Inertia page instead of JSON would break the client. Inertia XHR
- * (X-Inertia) is handled here — the client switches the page itself.
+ * a real stack trace is needed. JSON responses (search, polling) are left as is.
  */
 class ErrorPageResponder
 {
-    /** Statuses that have a dedicated Error page in the admin panel. */
+    /** Statuses that have a dedicated error page in the admin panel. */
     private const ADMIN_PAGES = [403, 404, 419, 429, 500, 503];
 
     public function __construct(
         #[Config('app.debug')] private readonly bool $debug,
         private readonly Redirector $redirect,
-        private readonly InertiaResponseFactory $inertia,
+        private readonly ResponseFactory $responses,
     ) {}
 
     public function __invoke(Response $response, Throwable $e, Request $request): Response
     {
         $status = $response->getStatusCode();
-        $json = $request->expectsJson() && ! $request->header('X-Inertia');
+        $json = $request->expectsJson();
 
         // No public site: an unknown page outside the admin panel leads to it.
         if ($status === 404 && SiteRequest::isPage($request)) {
@@ -55,13 +53,7 @@ class ErrorPageResponder
         }
 
         if (in_array($status, self::ADMIN_PAGES, true)) {
-            // Maintenance mode (503) stops the request before the web group,
-            // so HandleInertiaRequests never sets the root view.
-            $this->inertia->setRootView('admin');
-
-            return $this->inertia->render('Error', ['status' => $status])
-                ->toResponse($request)
-                ->setStatusCode($status);
+            return $this->responses->view('admin.error', ['status' => $status], $status);
         }
 
         return $response;

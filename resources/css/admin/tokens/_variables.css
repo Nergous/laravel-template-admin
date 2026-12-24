@@ -1,0 +1,404 @@
+:root {
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🎨 ЦВЕТА АДМИНКИ                              */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Базовая палитра */
+    --color-white: #ffffff;
+    --color-black: #000000;
+
+    --color-gray-50: #f9fafb;
+    --color-gray-100: #f3f4f6;
+    --color-gray-200: #e5e7eb;
+    --color-gray-300: #d1d5db;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+    --color-gray-900: #111827;
+
+    /* Цвета для карточек/статистики */
+    --color-light-blue: #3b82f6;
+    --color-blue: #2563eb;
+    --color-dark-blue: #1d4ed8;
+
+    --color-light-red: #f87171;
+    --color-red: #ef4444;
+    --color-dark-red: #b91c1c;
+
+    --color-light-green: #34d399;
+    --color-green: #10b981;
+    --color-dark-green: #059669;
+
+    --color-light-yellow: #fbbf24;
+    --color-yellow: #f59e0b;
+    --color-dark-yellow: #c2410c;
+
+    --color-light-purple: #a855f7;
+    --color-purple: #8b5cf6;
+    --color-dark-purple: #7e3af2;
+
+    --color-light-pink: #f472b6;
+    --color-pink: #ec4899;
+    --color-dark-pink: #db2777;
+
+    --color-light-indigo: #818cf8;
+    --color-indigo: #6366f1;
+    --color-dark-indigo: #4f46e5;
+
+    --color-light-teal: #2dd4bf;
+    --color-teal: #14b8a6;
+    --color-dark-teal: #0d9488;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🎯 ЦВЕТА АКЦЕНТЫ                              */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Primary — основное действие */
+    --color-primary: var(--color-blue);
+    --color-primary-light: var(--color-light-blue);
+    --color-primary-dark: var(--color-dark-blue);
+
+    /* Danger / Error — удаление, ошибки */
+    --color-danger: var(--color-red);
+    --color-danger-dark: var(--color-dark-red);
+    --color-danger-bg: #fef2f2;
+    --color-error: var(--color-red);
+    --color-error-dark: var(--color-dark-red);
+
+    /* Success — успех */
+    --color-success: var(--color-green);
+    --color-success-dark: var(--color-dark-green);
+    --color-success-bg: #f0fdf4;
+
+    /* Warning — предупреждение */
+    --color-warning: var(--color-yellow);
+    --color-warning-dark: var(--color-dark-yellow);
+
+    /* Info — информация */
+    --color-info: var(--color-light-blue);
+    --color-info-dark: var(--color-blue);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🧩 ЦВЕТА UI                                  */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Фоны */
+    --color-background: var(--color-gray-100);
+    --color-background-alt: var(--color-gray-50);
+    --color-surface: var(--color-white);
+
+    /* Текст */
+    --color-text-base: var(--color-gray-800);
+    --color-text-muted: var(--color-gray-600);
+    --color-text-inverted: var(--color-white);
+
+    /* Границы */
+    --color-border: var(--color-gray-200);
+    --color-border-light: var(--color-gray-100);
+    --color-border-focus: var(--color-primary);
+
+    /* Ссылки */
+    --color-link: var(--color-primary);
+    --color-link-hover: var(--color-primary-dark);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                              🏷️ ЦВЕТА БЕЙДЖЕЙ                               */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Роли */
+    --badge-admin-bg: var(--color-light-red);
+    --badge-admin-text: var(--color-dark-red);
+    --badge-admin-border: transparent;
+
+    --badge-user-bg: var(--color-light-blue);
+    --badge-user-text: var(--color-dark-blue);
+    --badge-user-border: transparent;
+
+    --badge-operator-bg: var(--color-light-green);
+    --badge-operator-text: var(--color-dark-green);
+    --badge-operator-border: transparent;
+
+    /* Возрастные рейтинги */
+    --badge-age-18: var(--color-red);
+    --badge-age-16: var(--color-blue);
+    --badge-age-12: var(--color-green);
+    --badge-age-6: var(--color-yellow);
+    --badge-age-none: var(--color-gray-300);
+
+    /* Типы оплаты */
+    --badge-paid-border: var(--color-light-pink);
+    --badge-paid-text: var(--color-pink);
+
+    --badge-free-border: var(--color-light-green);
+    --badge-free-text: var(--color-green);
+
+    --badge-empty-border: var(--color-gray-700);
+    --badge-empty-text: var(--color-gray-700);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                📝 ТИПОГРАФИКА                                */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Семейства шрифтов */
+    --font-sans:
+        "Manrope", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+    --font-mono:
+        "SF Mono", "Menlo", "Monaco", "Cascadia Code", "Consolas", monospace;
+
+    /* Размеры шрифтов */
+    --text-xs: 0.75rem; /* 12px */
+    --text-sm: 0.875rem; /* 14px */
+    --text-base: 1rem; /* 16px */
+    --text-lg: 1.125rem; /* 18px */
+    --text-xl: 1.25rem; /* 20px */
+    --text-2xl: 1.5rem; /* 24px */
+    --text-3xl: 1.875rem; /* 30px */
+    --text-4xl: 2.25rem; /* 36px */
+
+    /* Межстрочные интервалы */
+    --leading-none: 1;
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.75;
+
+    /* Веса шрифтов */
+    --font-normal: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    --font-extrabold: 800;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                📏 ОТСТУПЫ                                    */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Базовая сетка (шаг 4px) */
+    --space-0: 0;
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-10: 2.5rem; /* 40px */
+    --space-12: 3rem; /* 48px */
+    --space-16: 4rem; /* 64px */
+    --space-20: 5rem; /* 80px */
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🔘 РАДИУСЫ                                    */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --radius-none: 0;
+    --radius-sm: 0.125rem; /* 2px */
+    --radius-base: 0.25rem; /* 4px */
+    --radius-md: 0.375rem; /* 6px */
+    --radius-lg: 0.5rem; /* 8px */
+    --radius-xl: 0.75rem; /* 12px */
+    --radius-2xl: 1rem; /* 16px */
+    --radius-full: 9999px;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🌑 ТЕНИ                                       */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --shadow-none: none;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-base: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.25);
+    --shadow-2xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                🎬 АНИМАЦИИ                                   */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --transition-base: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                📱 БРЕЙКПОИНТЫ                                */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --breakpoint-sm: 40rem; /* 640px */
+    --breakpoint-md: 48rem; /* 768px */
+    --breakpoint-lg: 64rem; /* 1024px */
+    --breakpoint-xl: 80rem; /* 1280px */
+    --breakpoint-2xl: 96rem; /* 1536px */
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                                📋 Z-ИНДЕКСЫ                                  */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --z-dropdown: 100;
+    --z-sticky: 200;
+    --z-fixed: 300;
+    --z-modal-backdrop: 400;
+    --z-modal: 500;
+    --z-popover: 600;
+    --z-tooltip: 700;
+    --z-toast: 1000;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                             📦 КОМПОНЕНТЫ: ФОРМЫ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --input-padding-y: var(--space-2);
+    --input-padding-x: var(--space-3);
+    --input-padding: var(--input-padding-y) var(--input-padding-x);
+    --input-border: 1px solid var(--color-border);
+    --input-border-focus: 1px solid var(--color-primary);
+    --input-shadow-focus: 0 0 0 1px var(--color-primary);
+    --input-shadow-error: 0 0 0 1px var(--color-danger);
+    --field-gap: var(--space-5);
+    --field-margin-bottom: 1.125rem;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                           📦 КОМПОНЕНТЫ: ГАЛЕРЕЯ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --gallery-item-size: 7.5rem;
+    --gallery-gap: var(--space-3);
+    --gallery-border-radius: var(--radius-lg);
+    --gallery-overlay-bg: rgba(0, 0, 0, 0.55);
+    --gallery-overlay-hover: rgba(180, 0, 0, 0.85);
+    --gallery-handle-bg: rgba(0, 0, 0, 0.45);
+    --gallery-drag-outline: 2px dashed var(--color-primary);
+    --gallery-removed-opacity: 0.35;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                            📦 КОМПОНЕНТЫ: LAYOUT                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    /* Брейкпоинты (справочные значения — CSS-переменные недоступны внутри @media;
+       в медиа-запросах пишем числа напрямую с комментарием) */
+    --bp-sm: 40rem;   /* 640px  — телефон → планшет */
+    --bp-md: 48rem;   /* 768px  — малый планшет */
+    --bp-lg: 64rem;   /* 1024px — планшет → десктоп */
+    --bp-xl: 80rem;   /* 1280px */
+
+    --sidebar-width: 16.25rem;
+    --sidebar-bg: var(--color-gray-800);
+    --sidebar-padding: var(--space-6);
+    --content-padding: var(--space-8);
+    --menu-gap: var(--space-2);
+    --menu-item-padding: var(--space-2) var(--space-3);
+    --menu-item-radius: var(--radius-md);
+    --menu-item-color: var(--color-gray-200);
+    --menu-item-hover-bg: var(--color-gray-700);
+    --menu-item-active-bg: var(--color-gray-700);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                           📦 КОМПОНЕНТЫ: МОДАЛКИ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --modal-overlay-bg: rgba(0, 0, 0, 0.5);
+    --modal-content-bg: var(--color-surface);
+    --modal-padding: var(--space-6);
+    --modal-border-radius: var(--radius-xl);
+    --modal-width-sm: 25rem;
+    --modal-width-md: 30rem;
+    --modal-width-lg: 40rem;
+    --modal-transition: var(--transition-slow);
+    --modal-z-index: var(--z-modal);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                          📦 КОМПОНЕНТЫ: КАРТОЧКИ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --card-bg: var(--color-surface);
+    --card-padding: var(--space-6);
+    --card-border-radius: var(--radius-xl);
+    --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    --card-shadow-hover: var(--shadow-lg);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                           📦 КОМПОНЕНТЫ: ТАБЛИЦЫ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --table-header-bg: var(--color-gray-50);
+    --table-row-hover-bg: var(--color-gray-100);
+    --table-border-color: var(--color-gray-200);
+    --table-cell-padding-y: var(--space-3);
+    --table-cell-padding-x: var(--space-3);
+    --table-font-size: var(--text-sm);
+    --table-border-radius: var(--radius-md);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                         📦 КОМПОНЕНТЫ: ПАГИНАЦИЯ                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --pagination-item-size: 2rem;
+    --pagination-item-radius: var(--radius-md);
+    --pagination-item-border: 1px solid var(--color-border);
+    --pagination-active-bg: var(--color-primary);
+    --pagination-active-color: var(--color-white);
+    --pagination-disabled-color: var(--color-gray-400);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                          📦 КОМПОНЕНТЫ: ФИЛЬТРЫ                              */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --filters-input-height: 2.375rem;
+    --filters-input-padding: var(--space-2) var(--space-3);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                        📦 КОМПОНЕНТЫ: ЗАГРУЗКА ФОТО                          */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --upload-area-border: 2px dashed var(--color-border);
+    --upload-area-border-radius: var(--radius-lg);
+    --upload-area-padding: var(--space-6);
+    --upload-area-gap: var(--space-4);
+
+    --photo-thumb-size: 5rem;
+    --photo-thumb-radius: var(--radius-md);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                           📦 КОМПОНЕНТЫ: СПИННЕР                             */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --spinner-size: 1.125rem;
+    --spinner-border-width: 2px;
+    --spinner-border-color: var(--color-border);
+    --spinner-border-top-color: var(--color-primary);
+    --spinner-animation-duration: 0.7s;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                        📦 КОМПОНЕНТЫ: ПРОГРЕСС-БАР                           */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --progress-bar-height: 0.25rem;
+    --progress-bar-bg: var(--color-gray-200);
+    --progress-bar-fill-bg: var(--color-primary);
+    --progress-bar-radius: 0.125rem;
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                         📦 КОМПОНЕНТЫ: BULK-ПАНЕЛЬ                           */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --bulk-bar-bg: var(--color-surface);
+    --bulk-bar-padding: var(--space-3) var(--space-5);
+    --bulk-bar-radius: var(--radius-xl);
+    --bulk-bar-shadow: var(--shadow-lg);
+    --bulk-bar-bottom: var(--space-6);
+    --bulk-bar-z-index: var(--z-sticky);
+
+    /* ════════════════════════════════════════════════════════════════════════════ */
+    /*                        📦 КОМПОНЕНТЫ: СТРАНИЦА                              */
+    /* ════════════════════════════════════════════════════════════════════════════ */
+
+    --page-title-font-size: var(--text-2xl);
+    --page-title-margin-bottom: var(--space-6);
+    --page-section-gap: var(--space-8);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*                                  🎉 КОНЕЦ                                   */
+/* ════════════════════════════════════════════════════════════════════════════ */

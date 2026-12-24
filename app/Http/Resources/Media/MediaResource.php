@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A media library file as shown by lists, pickers and the upload progress in
- * the admin panel (MediaItem in resources/js/admin/types.ts).
+ * the admin panel.
  *
  * @mixin Media
  */

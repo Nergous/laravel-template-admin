@@ -1,0 +1,299 @@
+/* Dark mode — активируется через [data-theme="dark"] на <html> */
+[data-theme="dark"] {
+    /* Базовые цвета */
+    --color-background: #0f172a;
+    --color-background-alt: #1e293b;
+    --color-surface: #1e293b;
+    --color-text-base: #f1f5f9;
+    --color-text-muted: #94a3b8;
+    --color-border: #334155;
+
+    /* Цвета-акценты (чуть ярче для контраста на тёмном) */
+    --color-primary-light: #60a5fa;
+    --color-primary-dark: #1e40af;
+    --color-success: #34d399;
+    --color-success-dark: #059669;
+    --color-danger: #f87171;
+    --color-danger-dark: #b91c1c;
+    --color-warning: #fbbf24;
+    --color-info: #60a5fa;
+
+    /* Карточки и таблицы */
+    --card-bg: #1e293b;
+    --table-header-bg: #0f172a;
+    --table-row-hover-bg: #334155;
+    --table-border-color: #334155;
+
+    /* Sidebar (ещё темнее чем контент) */
+    --sidebar-bg: #020617;
+    --menu-item-color: #cbd5e1;
+    --menu-item-hover-bg: #1e293b;
+    --menu-item-active-bg: #334155;
+
+    /* Модалки */
+    --modal-overlay-bg: rgba(0, 0, 0, 0.75);
+    --modal-content-bg: #1e293b;
+
+    /* Инпуты */
+    --input-border: 1px solid #334155;
+}
+
+/* ============================================================================ */
+/*                   DARK MODE — АУДИТ ОТДЕЛЬНЫХ КОМПОНЕНТОВ                    */
+/* ============================================================================ */
+
+/* Бейджи — делаем читаемыми на тёмном */
+[data-theme="dark"] .badge {
+    filter: brightness(1.1);
+}
+
+/* Active-filters bar — прозрачность смотрится плохо на тёмном */
+[data-theme="dark"] .filters-active-bar {
+    background: rgba(96, 165, 250, 0.15);
+}
+
+/* Loading overlay (CSS у .card.is-loading) — белый на тёмном → делаем тёмным */
+[data-theme="dark"] .card.is-loading::after {
+    background: rgba(15, 23, 42, 0.75);
+}
+
+/* Gallery overlay (сторонние стили) */
+[data-theme="dark"] .gallery-preview-item::after,
+[data-theme="dark"] .gallery-thumbnail::after {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* Drag-handle в bottom-sheet на мобильном — чуть светлее на тёмном */
+[data-theme="dark"] .modal-content::before {
+    background: var(--color-gray-600, #4b5563);
+}
+
+/* Spinner-круги — темно-серая рамка */
+[data-theme="dark"] .card.is-loading::before {
+    border-color: var(--color-gray-700);
+    border-top-color: var(--color-primary-light);
+}
+
+[data-theme="dark"] .btn.is-loading::after {
+    color: var(--color-white);
+}
+
+/* Flash-message undo кнопка */
+[data-theme="dark"] .flash-undo-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Tooltip (data-tooltip) — уже тёмный на светлой теме; на тёмной инвертируем */
+[data-theme="dark"] [data-tooltip]::before {
+    background: var(--color-gray-200);
+    color: var(--color-gray-900);
+}
+
+/* Activity-log diff — подсветка строк */
+[data-theme="dark"] .changes-value-old {
+    background: rgba(248, 113, 113, 0.12);
+}
+
+[data-theme="dark"] .changes-value-new {
+    background: rgba(52, 211, 153, 0.12);
+}
+
+/* Mobile burger-кнопка — видимость на тёмном */
+[data-theme="dark"] .mobile-menu-toggle {
+    background: var(--color-surface);
+    color: var(--color-text-base);
+    border-color: var(--color-border);
+}
+
+/* Scroll-to-top — контрастнее */
+[data-theme="dark"] .scroll-to-top {
+    background: var(--color-primary-light);
+    color: var(--color-gray-900);
+}
+
+[data-theme="dark"] .scroll-to-top:hover {
+    background: var(--color-primary);
+}
+
+/* Skip-link */
+[data-theme="dark"] .skip-link {
+    background: var(--color-primary-light);
+    color: var(--color-gray-900);
+}
+
+/* Global search overlay */
+[data-theme="dark"] .global-search-overlay {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+/* Форма-секции */
+[data-theme="dark"] .form-section {
+    background: var(--color-gray-800);
+}
+
+/* Empty state icon-круг */
+[data-theme="dark"] .empty-state-icon {
+    background: var(--color-gray-800);
+}
+
+/* kbd (в help-модалке) */
+[data-theme="dark"] kbd {
+    background: var(--color-gray-800);
+    color: var(--color-gray-200);
+    border-color: var(--color-gray-600);
+    box-shadow: 0 1px 0 var(--color-gray-900);
+}
+
+/* Notif-panel (position fixed на планшете) */
+[data-theme="dark"] .notif-panel {
+    background: var(--color-gray-800);
+}
+
+/* Badges/tags в stats-card */
+[data-theme="dark"] .stat-change.positive { color: var(--color-success); }
+[data-theme="dark"] .stat-change.negative { color: var(--color-danger); }
+
+/* Sort-link ссылка (был `text-black`) — приводим к текущему */
+[data-theme="dark"] .sort-link {
+    color: var(--color-text-base) !important;
+}
+
+/* Pagination goto input */
+[data-theme="dark"] .pagination-goto-input {
+    background: var(--color-surface);
+    color: var(--color-text-base);
+}
+
+/* Upload preview wrapper */
+[data-theme="dark"] .gallery-preview-item {
+    background: var(--color-gray-800);
+}
+
+/* ============================================================================ */
+/*                   DARK MODE: КНОПКИ / СЕЛЕКТЫ / ИНПУТЫ                        */
+/* ============================================================================ */
+
+/* Secondary-кнопки на тёмной теме не должны быть светло-серыми */
+[data-theme="dark"] .btn-secondary {
+    background-color: var(--color-gray-700);
+    color: var(--color-text-base);
+    border-color: var(--color-gray-700);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+    background-color: var(--color-gray-600);
+    border-color: var(--color-gray-600);
+}
+
+[data-theme="dark"] .btn-outline {
+    background-color: transparent;
+    color: var(--color-text-base);
+    border-color: var(--color-gray-600);
+}
+
+[data-theme="dark"] .btn-outline:hover {
+    background-color: var(--color-gray-700);
+    border-color: var(--color-gray-500);
+}
+
+[data-theme="dark"] .btn-ghost {
+    background-color: transparent;
+    color: var(--color-text-base);
+}
+
+[data-theme="dark"] .btn-ghost:hover {
+    background-color: var(--color-gray-700);
+}
+
+/* Все поля ввода наследуют тёмные цвета */
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+    background-color: var(--color-surface) !important;
+    color: var(--color-text-base) !important;
+    color-scheme: dark;
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+    color: var(--color-text-muted) !important;
+    opacity: 0.6;
+}
+
+/* Нативные <option> — color-scheme:dark уже применяется, доп. страховка */
+[data-theme="dark"] option {
+    background-color: var(--color-surface);
+    color: var(--color-text-base);
+}
+
+/* Checkbox — accent-color адаптируем */
+[data-theme="dark"] input[type="checkbox"],
+[data-theme="dark"] input[type="radio"] {
+    accent-color: var(--color-primary-light);
+}
+
+/* Таблица: empty-state hover не должен светлеть */
+[data-theme="dark"] .table tbody tr:has(.empty-state):hover,
+[data-theme="dark"] .table tbody tr:has(td.empty):hover {
+    background: transparent;
+}
+
+[data-theme="dark"] .empty-state-icon {
+    color: var(--color-gray-300);
+}
+
+/* Sidebar theme-toggle кнопка внутри sidebar прозрачная */
+[data-theme="dark"] .sidebar-bottom .btn-secondary {
+    background: transparent;
+    color: var(--menu-item-color);
+    border-color: transparent;
+}
+
+[data-theme="dark"] .sidebar-bottom .btn-secondary:hover {
+    background: var(--menu-item-hover-bg);
+    color: var(--color-white);
+}
+
+/* Fancybox — адаптируем иконки */
+[data-theme="dark"] .fancybox__toolbar,
+[data-theme="dark"] .fancybox__button,
+[data-theme="dark"] .fancybox__nav button {
+    color: var(--color-white);
+}
+
+/* Filters-form input — уже берут surface, но делаем фон контрастным */
+[data-theme="dark"] .filters-form input,
+[data-theme="dark"] .filters-form select {
+    background-color: var(--color-gray-800) !important;
+}
+
+/* Column-toggle / saved-filters menu */
+[data-theme="dark"] .column-toggle-menu,
+[data-theme="dark"] .saved-filters-menu {
+    background: var(--color-gray-800);
+    border-color: var(--color-border);
+}
+
+/* Main-content / footer textarea (Quill может вставить свой фон) */
+[data-theme="dark"] .ql-container,
+[data-theme="dark"] .ql-editor {
+    background: var(--color-surface);
+    color: var(--color-text-base);
+}
+
+/* quill.css задаёт .ql-container.ql-snow { border: 1px solid #ccc } — светлая рамка в тёмной теме */
+[data-theme="dark"] .ql-container.ql-snow {
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .ql-toolbar {
+    background: var(--color-gray-800);
+    border-color: var(--color-border) !important;
+}
+
+[data-theme="dark"] .ql-toolbar button svg .ql-stroke { stroke: var(--color-gray-200); }
+[data-theme="dark"] .ql-toolbar button svg .ql-fill { fill: var(--color-gray-200); }
+[data-theme="dark"] .ql-toolbar button:hover svg .ql-stroke { stroke: var(--color-white); }
+[data-theme="dark"] .ql-toolbar button:hover svg .ql-fill { fill: var(--color-white); }

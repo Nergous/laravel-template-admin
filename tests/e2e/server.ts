@@ -6,8 +6,8 @@
 //      .env.e2e and never .env, and the variables of this process win anyway;
 //   2. points the config cache to a file that does not exist, so a cached
 //      config of the working copy cannot bring the real connection back;
-//   3. asks the booted application which database it uses and stops unless it
-//      is the fresh SQLite file below;
+//   3. asks the booted application which database and storage folder it uses
+//      and stops unless they are the fresh ones below;
 //   4. only then migrates and seeds that file (admin@example.com / password123).
 //
 // The PHP built-in server is started directly: "php artisan serve" restarts
@@ -22,6 +22,8 @@ const relDir = "storage/framework/testing/e2e";
 const dir = resolve(root, relDir);
 const slashes = (path: string) => path.replaceAll("\\", "/");
 const database = slashes(resolve(dir, "e2e.sqlite"));
+// Uploads, logs and compiled views of the run stay out of the real storage/.
+const storage = slashes(resolve(dir, "storage"));
 const port = process.env.E2E_PORT ?? "8765";
 const php = process.env.E2E_PHP ?? "php";
 
@@ -31,7 +33,16 @@ if (!existsSync(resolve(root, "public/build/manifest.json"))) {
 }
 
 rmSync(dir, { recursive: true, force: true });
-mkdirSync(resolve(dir, "views"), { recursive: true });
+for (const sub of [
+    "app/public",
+    "app/private",
+    "framework/views",
+    "framework/cache/data",
+    "framework/sessions",
+    "logs",
+]) {
+    mkdirSync(resolve(storage, sub), { recursive: true });
+}
 writeFileSync(database, "");
 
 const env: Record<string, string> = {
@@ -60,7 +71,8 @@ const env: Record<string, string> = {
     MAIL_MAILER: "array",
     LOG_CHANNEL: "stderr",
     LOG_LEVEL: "warning",
-    VIEW_COMPILED_PATH: slashes(resolve(dir, "views")),
+    LARAVEL_STORAGE_PATH: storage,
+    VIEW_COMPILED_PATH: storage + "/framework/views",
     MEDIA_DISK: "public",
     BACKUP_PATH: relDir + "/backups",
     BACKUP_DISK: "",
@@ -92,16 +104,24 @@ const probe = JSON.parse(
             "$c = config('database.default');",
             "echo json_encode(['env' => app()->environment(), 'connection' => $c,",
             "'database' => config('database.connections.'.$c.'.database'),",
+            "'storage' => storage_path(),",
             "'cached' => app()->configurationIsCached()]);",
         ].join(" "),
     ]),
-) as { env: string; connection: string; database: string; cached: boolean };
+) as {
+    env: string;
+    connection: string;
+    database: string;
+    storage: string;
+    cached: boolean;
+};
 
 if (
     probe.env !== "e2e" ||
     probe.connection !== "sqlite" ||
     slashes(String(probe.database)).toLowerCase() !== database.toLowerCase() ||
-    probe.cached
+    probe.cached ||
+    slashes(String(probe.storage)).toLowerCase() !== storage.toLowerCase()
 ) {
     console.error("e2e: refusing to start, unexpected database", probe);
     process.exit(1);
@@ -114,6 +134,10 @@ run(["artisan", "migrate", "--seed", "--force", "--no-interaction"]);
 const server = spawn(
     php,
     [
+        // $_ENV must hold the variables: Laravel reads LARAVEL_STORAGE_PATH from
+        // it, and without it the run would write into the real storage/.
+        "-d",
+        "variables_order=EGPCS",
         "-S",
         "127.0.0.1:" + port,
         resolve(

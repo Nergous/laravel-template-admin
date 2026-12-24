@@ -25,7 +25,7 @@ class ActivityLogService
      * Actions the application no longer writes. The filter shows them only
      * while the log still has such entries.
      */
-    private const LEGACY_ACTIONS = ['duplicated'];
+    private const LEGACY_ACTIONS = ['duplicated', 'job_retried', 'job_deleted'];
 
     public function __construct(private readonly DisplayTime $time) {}
 

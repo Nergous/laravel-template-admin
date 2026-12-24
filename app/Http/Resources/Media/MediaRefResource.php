@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A file chosen in an admin form (MediaRef in resources/js/admin/types.ts).
+ * A file chosen in an admin form.
  *
  * @mixin Media
  */

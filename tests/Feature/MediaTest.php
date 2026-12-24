@@ -12,9 +12,9 @@ use App\Support\Media\ImagePaths;
 use App\Support\Media\UploadRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -239,7 +239,7 @@ class MediaTest extends TestCase
         Storage::disk('public')->assertExists('media/b.webp');
     }
 
-    public function test_media_index_renders_inertia_page(): void
+    public function test_media_index_renders_page(): void
     {
         Permission::findOrCreate('media.view', 'web');
         $user = User::factory()->create();
@@ -247,10 +247,9 @@ class MediaTest extends TestCase
 
         $this->actingAs($user)
             ->get('/admin/media')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Media/Index')
-                ->has('media.data')
-            );
+            ->assertOk()
+            ->assertViewIs('admin.media.index')
+            ->assertViewHas('media', fn ($media) => $media instanceof LengthAwarePaginator);
     }
 
     public function test_thumb_url_is_derived_from_flag_without_touching_disk(): void

@@ -1,279 +1,315 @@
 # Admin frontend
 
-The admin panel is an Inertia 3 application on Vue 3.5 and TypeScript, built by
-Vite 8. Interface components come from `nergous-ui-vue` (1.2.0). The entry point
-is `resources/js/admin/app.ts`, the root Blade template is
-`resources/views/admin.blade.php`.
+The admin panel is server-rendered: controllers return Blade views, navigation
+is ordinary page loads and changes are ordinary form submits followed by a
+redirect with a flash message. JavaScript only adds behaviour on top of that
+markup. There is no SPA framework, no TypeScript and no CSS preprocessor: plain
+ES modules in `resources/js/admin`, plain CSS in `resources/css/admin`, bundled
+by Vite (`vite.config.js`). The npm runtime dependencies are `feather-icons`
+(icons), `quill` 2 (rich text) and `cropperjs` 1 (image cropping); nothing is
+loaded from a CDN. The JSON endpoints the scripts call are described in
+[api/json-endpoints.md](api/json-endpoints.md).
 
-The HTTP contracts the frontend relies on are described in
-[api/json-endpoints.md](api/json-endpoints.md) and
-[api/response-conventions.md](api/response-conventions.md).
+## Layout of the code
 
-## `resources/js` layout
-
-| Directory | What's inside |
-| --------- | ------------- |
-| `lib/` | page-independent helpers: `api.ts` (`apiFetch`, session tracking, redirect to sign-in), `csrf.ts` (CSRF headers and token refresh), `can.ts` (permission checks for display), `format.ts` (dates in the site timezone, numbers, sizes; built on the library's `createFormat`), `filterList.ts` (multi-value list filters), `listUrl.ts` (list addresses), `media.ts` (file labels and icons), `swatch.ts` (badge colors) |
-| `admin/app.ts` | Inertia bootstrap, persistent layout, shared props, the library locale and Enter handling |
-| `admin/types.ts` | types of page props and server responses |
-| `admin/styles.css`, `admin/accents.css`, `admin/settingsForm.css` | global admin styles, accent color presets, shared settings form cards |
-| `admin/layouts/` | `AdminLayout.vue` (sidebar with the brand icon and an "open site" link, topbar, breadcrumbs, session timer), `AuthLayout.vue` (sign-in screen), `partials/` (`AdminCommandPalette.vue` for Cmd+K search, `nav.ts` for sidebar items) |
-| `admin/components/` | project components on top of the library: `AdminPagination`, `DeleteButton`, `TrashConfirmDialog`, `ExportMenu`, `MediaPicker`, `MediaField`, `HtmlEditor`, `AccentPicker`, `DrawerFooter` |
-| `admin/composables/` | logic shared by pages: lists, row selection, forms, session, media library |
-| `admin/pages/<Section>/` | Inertia pages: `Index.vue`, `FormPage.vue`, `Show.vue`, `Trashed.vue`; large page parts live next to them in `Partials/` |
-
-Frontend tests live in `tests/js/` (logic without a browser) and `tests/e2e/`
-(Playwright and axe in a browser).
-
-## What comes from nergous-ui-vue
-
-Generic pieces are taken from the library instead of being kept in the project:
-
-| Need | Library API |
-| ---- | ----------- |
-| Russian labels of every component | `createLocale(ruMessages)` in `app.ts`; pages pass no "Назад"/"Закрыть" labels |
-| Enter submits the form | `installEnterSubmit({ boundary: "#admin-main" })` in `app.ts` |
-| Confirmation before a dangerous action | `NConfirmDialog` + `useConfirm()` |
-| Keyboard shortcuts | `useHotkeys` |
-| List toolbar, filters, chips | `NToolbar`, `NSelect`, `NSelectWithSearch`, `NMultiSelect`, `NFilterChips` |
-| Visible table columns | `NColumnPicker` + `useColumnVisibility` |
-| Tables, including the phone layout | `NDataTable` (`stacked`, `:total`, `v-model:all-matching`) |
-| Sticky save bar | `NActionBar` |
-| Breadcrumbs, popovers, icon tooltips | `NBreadcrumbs`, `NPopover`, `NIconTooltip` |
-| Pagination | `NPagination`, wrapped by `AdminPagination` |
-| Date fields | `NDatePicker`; `toZonedInput`/`fromZonedInput` in `lib/format.ts` convert between UTC and the display timezone |
-| Rich text | `NRichText`, wrapped by `HtmlEditor` |
-
-The library ships no Inertia code. The project connects it to Inertia where
-needed, for example `NBreadcrumbs` gets `link-as="Link"`.
-
-## Persistent layout
-
-`app.ts` assigns `AdminLayout` to every page except `Auth/*` and `Error`:
-
-```ts
-layout: (name) => (usesAdminLayout(name) ? AdminLayout : null),
+```
+resources/
+├── css/admin/
+│   ├── admin.css            # the entry: imports everything below
+│   ├── tokens/              # variables, dark theme, accent presets, reset, typography
+│   ├── utilities/  layouts/  components/  pages/
+├── js/admin/
+│   ├── admin.js             # entry of the panel pages
+│   ├── auth.js              # entry of the sign-in page (icons, password toggle)
+│   ├── lib/                 # http, upload, toast, icons, dom, format
+│   ├── modules/             # behaviour common to all pages, bound by data-* attributes
+│   ├── widgets/             # editor, media field, media picker
+│   └── pages/               # media, permissions, settings, backups
+└── views/
+    ├── admin/               # layouts/ (app, head, sidebar), auth/, one folder per section, error
+    ├── components/admin/    # Blade components: activity/, filters/, forms/, table/, ui/
+    └── vendor/pagination/   # page links
 ```
 
-The layout mounts once and survives page changes: the sidebar, topbar, toasts,
-and session timer are not recreated. A page therefore
-does not wrap itself in `AdminLayout` and passes it no slots. The page sets the
-topbar title, subtitle and tab title through `usePageHeader()`:
+`vite.config.js` has three entries: `resources/css/admin/admin.css`,
+`resources/js/admin/admin.js` and `resources/js/admin/auth.js`. `admin.js`
+imports the common modules on every page and loads a widget or page script
+(`import()`) only when its markup is present:
 
-```ts
-usePageHeader(() => ({ title: "Пользователи", subtitle: `Всего: ${props.users.total}` }));
+| Selector                   | Script                   |
+| -------------------------- | ------------------------ |
+| `[data-editor]`            | `widgets/editor.js`      |
+| `[data-media-field]`       | `widgets/media-field.js` |
+| `[data-media-library]`     | `pages/media.js`         |
+| `[data-permission-matrix]` | `pages/permissions.js`   |
+| `[data-settings]`          | `pages/settings.js`      |
+| `[data-backups]`           | `pages/backups.js`       |
+
+## Pages and layout
+
+A page extends the layout and fills the title and the content; dialogs go to the
+`modals` stack, printed at the end of `<body>`:
+
+```blade
+@extends('admin.layouts.app')
+
+@section('title', 'Пользователи')
+
+@section('content')
+    <x-admin.ui.page-header title="Пользователи" />
+@endsection
+
+@push('modals')
+    <x-admin.ui.modal id="block-modal" title="Заблокировать">…</x-admin.ui.modal>
+@endpush
 ```
 
-The values travel as Inertia layout props and are watched, so the subtitle
-follows a partial reload. Inertia clears these props on every page change.
+`admin.layouts.app` prints the sidebar, the flash messages and the `<meta>` tags
+the scripts read: `csrf-token`, `search-url`, `session-ping-url`,
+`session-lifetime` (minutes; absent with "remember me"), `media-browse-url` (with
+`media.view`), `media-upload-url` (with `media.upload`), `media-poll-url`
+(with `media.upload` or `media.edit`) and `search-commands` (the sections and
+quick actions of the command palette).
 
-## Enter to submit
+`App\View\Composers\AdminLayoutComposer` gives the layout, the sign-in page and
+the error page the application name, the favicon and the accent color, and gives
+the layout the sidebar, the user's role names and the session lifetime. The
+sidebar is defined in `App\Support\Navigation::SECTIONS` (route, `active`
+pattern, label, feather icon, permission); items without access are left out.
+Count badges come from `App\Services\System\SidebarCounts`. The quick actions
+of the palette (`Ctrl/Cmd+K`) are `Navigation::ACTIONS`; it lists them with the
+sections and adds the records found by `GET /admin/search`.
 
-`installEnterSubmit` from the library runs once in `app.ts`. The main action
-button is marked with `data-enter-submit`:
+### Blade components
 
-- Enter in a text field clicks the nearest marked button: inside an open dialog
-  or drawer, the button of that dialog; on the page, the page's save button;
-- in a `textarea` and the rich-text editor Enter inserts a line break, and
-  Ctrl/Cmd+Enter submits;
-- a form with its own `type="submit"` button works as usual;
-- a field that handles Enter itself is wrapped in `data-enter-ignore`
-  (dropdowns and `role="combobox"` are skipped automatically);
-- `data-enter-scope` limits the search to part of the page, like a dialog;
-- a dialog with a marked button focuses its first field on open, so Enter
-  submits the form instead of closing the dialog.
+| Component                                    | What it is                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| `ui.page-header`                             | title, subtitle, `breadcrumbs` (label → URL); the slot holds the actions |
+| `ui.modal`                                   | dialog (`id`, `title`, `open`, `wide`)                                  |
+| `ui.bulk-bar`                                | floating bar of actions on the checked rows (`total`, `filters`)        |
+| `ui.export`                                  | "Экспорт" button and its dialog (`action`, `columns`, `query`)          |
+| `ui.delete-user-modal`                       | the user deletion dialog with the "Удалить навсегда" checkbox           |
+| `ui.avatar`, `ui.badge`, `ui.date`, `ui.empty` | small pieces; `ui.date` shows a stored UTC time in the display zone   |
+| `ui.flash`, `ui.skip-link`                   | used by the layout                                                      |
+| `filters.filters`                            | GET filter form (`action`, `keep`, `reset`)                             |
+| `filters.search` / `select` / `multi` / `date` | filter fields                                                         |
+| `filters.sort-link`                          | sortable column header                                                  |
+| `table.table`                                | table card with the empty state and footer (`items`, `key`, `empty-text`, `empty-icon`) |
+| `table.pagination`                           | "Показано X–Y из N", rows per page, page links                          |
+| `forms.layout`, `forms.record-meta`          | form page with an aside; ID, dates and authors of a record              |
+| `forms.field`, `input`, `textarea`, `select`, `toggle` | labelled fields with the validation error; nested names like `settings[seo][x]` work |
+| `forms.form-actions`                         | floating save bar (`submit-label`, `cancel-url`, `form`)                |
+| `forms.media`                                | a file from the media library                                           |
+| `forms.editor`                               | rich-text field                                                         |
+| `activity.line`, `activity.item`             | one entry of the activity log                                           |
 
-## Back to the list: `listUrl` and `LIST_PATHS`
+All are used as `<x-admin.…>`, for example `<x-admin.filters.multi>`.
+Permissions are checked in the views with `@can` / `$user->can()`; the routes
+and FormRequests enforce them on the server regardless of what the page shows.
 
-`lib/listUrl.ts` remembers in the tab's `sessionStorage` the last address of
-each list, with its filters, sort and page. "Back to list" links on record pages
-are built with `listUrl("/admin/users")`. Only paths in `LIST_PATHS` (users,
-roles) are tracked; add a new list with such links there. `cameFrom(path)`
-tells whether the user came from the given page.
+## Behaviour: `data-*` attributes
 
-On the server, `Controller::redirectToList()` does the same: after an action in
-a list, the user returns to the same list page.
+The CSP forbids inline handlers (`onclick`, `onsubmit`), so behaviour is bound
+by attributes. Most of it is delegated or set up once on page load by the modules
+in `modules/`.
 
-## Unsaved changes: `useUnsavedGuard`
+### Actions, dialogs, rows
 
-`useUnsavedGuard(() => form.isDirty)` asks for confirmation when the form has
-unsaved changes and the user:
+| Attribute | Effect |
+| --------- | ------ |
+| `data-action="open-modal"` `data-target="#id"` | opens a dialog with its forms reset (the export dialog keeps its choice); `data-url` becomes the action of its form, `data-name` fills `[data-modal-text]` |
+| `data-action="close-modal"` | closes the dialog it sits in |
+| `data-confirm` on a form or its submit button | asks before sending; `data-confirm-title`, `data-confirm-label`, `data-confirm-tone="danger"` |
+| `<details data-dropdown>` | closes on an outside click and on Escape |
+| `tr[data-row-url]` | a click on the row (not on a link or control) opens the record |
+| `data-action="copy-text"` `data-text="…"` | copies the text |
+| `data-action="toggle-theme"`, `toggle-sidebar`, `close-sidebar`, `open-global-search`, `show-hotkeys` | layout controls |
+| `<i data-feather="name">` | replaced by the icon, also in markup added later |
 
-- follows an Inertia link (a GET visit);
-- presses Back or Forward in the browser: the `popstate` handler runs in the
-  capture phase, before Inertia's, and puts the page address back on refusal;
-- closes or reloads the tab (`beforeunload`).
+Dialogs (`.modal`, open with the class `show`) close on Escape and on an overlay
+click (unless `data-static`), keep the focus inside and return it to the opener.
+Scripts ask for confirmation with `confirmDialog({ title, message, label, tone })`
+from `modules/confirm.js`.
 
-Submitting the form itself (not a GET) and the forced redirect to sign-in
-(`isRedirectingToLogin()`) pass without a question. Jumps to anchors inside the
-page do not count as navigation.
+To add an action, register it and use its name in the markup:
 
-## Session and background requests
+```js
+import { registerAction } from "./action-handlers.js";
 
-`useSessionTimeout` runs in `AdminLayout` and reads the shared
-`sessionLifetime` prop (minutes; `null` after "remember me", which turns the
-timer off).
+registerAction("my-action", (trigger, event) => { /* … */ });
+```
 
-- The time of the last server response is kept in `localStorage`
-  (`admin-last-request`) and shared by all tabs, since every request extends the
-  same session. `apiFetch`, successful Inertia visits and visits with validation
-  errors update it.
-- While the user works (clicks, keys, scrolling in the last 5 minutes) and the
-  last response is older than 5 minutes (or half the session for sessions under
-  10 minutes), a quiet `POST /admin/session/ping` goes out, so long work in a
-  single form does not lose the session.
-- A minute before the end a warning with an "extend" button appears; when the
-  session expires, the user is sent to sign-in.
-- Background requests extend the session too. Any polling added to the admin
-  should run only in a visible tab of an active user (`isUserActive()`), so an
-  abandoned tab does not keep the session open.
+`data-action` runs on click, `data-action-change` on change.
 
-## Row selection and bulk actions
+### Lists
 
-`useBulkSelection(pageIds, total, filters)` keeps the selection of a
-server-paginated list. It is bound to `NDataTable` through `:selected`,
-`@update:selected="updateSelected"`, `:total` and
-`v-model:all-matching="allMatchingSelected"`; the table itself offers "select
-all N" once the page is selected.
+**Filters** (`modules/filters.js`, form `#filtersForm` from
+`<x-admin.filters.filters>`). The address holds the state, so a filtered list can
+be linked and reloaded.
 
-- Rows picked on the page are sent as `{ ids: [...] }` (`selectionPayload`);
-- "all matching" sends the flat `{ all: true, ...filters }`, where the filter keys
-  are the list's query parameters;
-- a filter change drops the selection; a page, sort or page size change drops
-  the rows that are no longer visible. "All matching" survives paging because it
-  is defined by the filters alone.
+- `[data-filter-select]` (selects and date fields) applies on change;
+  `[data-filter-search]` on Enter or after a pause of 800 ms (Escape clears it,
+  the caret is kept across the reload);
+- `details[data-filter-multi]` applies when it closes with a changed choice. It
+  sends `name[]=…`; the server (`App\Support\FilterValues`) also reads a comma
+  list (`?status=active,blocked`). Values of one filter combine with OR, filters
+  with AND;
+- `data-resets="other"` on a filter drops the hidden input `other` when it
+  changes;
+- below 640 px the fields hide behind the "Фильтры" button (`toggle-filters`);
+- empty fields are left out of the address;
+- `.per-page-form select[data-autosubmit]` changes the page size.
 
-The media library uses `useMediaSelection`: `bulkFolderBody()` puts the
-destination folder in `target`, because `folder` is the filter of the open
-folder. Deletion in lists is done by `useListDelete` with `NConfirmDialog`;
-records with a trash use `TrashConfirmDialog`, whose "Удалить навсегда"
-checkbox switches the request to permanent deletion. The
-server skips records that may not be touched and reports their number in the
-flash message. The full contract is in
+**Columns.** `<table data-columns="key">` (the `key` prop of
+`<x-admin.table.table>`) gets a column picker for the headers with `data-col`;
+the choice is kept in `localStorage`.
+
+**Phone layout.** Below 640 px table rows turn into cards, so give each cell a
+`data-label` with the column name.
+
+**Selection and bulk actions** (`modules/bulk-select.js`):
+
+- `#check-all` in the header, `.row-check` with `value="{id}"` in the rows and
+  `<x-admin.ui.bulk-bar>` below the table;
+- every `form[data-bulk-form]` (in the bar or in a dialog) receives the
+  selection when it is submitted: `ids[]`, or, after "Выбрать все найденные",
+  `all=1` plus the list filters of the bar;
+- `[data-bulk-number]` in a dialog shows the number of selected records;
+  `[data-selectable]` marks a non-table item that gets `is-selected`;
+- the selection lives only in the page: a filter change or another page starts
+  anew.
+
+The server skips records the user may not touch and reports their number in the
+flash message; the contract is in
 [api/json-endpoints.md](api/json-endpoints.md#bulk-action-payloads).
 
-## JSON requests: `apiFetch` and 419
+**Export.** `form[data-export]` (`<x-admin.ui.export>`) joins the checked
+`[data-export-column]` boxes into the `columns` parameter.
 
-All requests to JSON routes go through `apiFetch()` from `lib/api.ts`:
+### Forms
 
-- it adds `Accept: application/json`, `X-Requested-With` and, for mutating
-  requests, the CSRF header from the `XSRF-TOKEN` cookie (read on every attempt);
-- on 419 it fetches a fresh token (`GET /admin/search`) and retries once. If the refresh returns 401,
-  the user goes to sign-in; if the retry gives 419 again, a message asks to
-  reload the page;
-- 401 means the session is gone: `redirectToLogin()` shows a message and opens
-  the sign-in page, and the caller gets `SessionExpiredError`. The unsaved-changes
-  guard does not stop this redirect.
+| Attribute | Effect |
+| --------- | ------ |
+| `form[data-main-form]` | the save bar shows whether there are unsaved changes, leaving the page asks first; fields outside the form (`form="…"`) count; `data-unsaved` marks a form re-shown after a validation error |
+| `form[data-guard-unsaved]` | only asks before leaving with unsaved changes (no save bar) |
+| `[data-dirty-indicator]`, `[data-clean-indicator]` | the two states of the save bar (part of `<x-admin.forms.form-actions>`) |
+| `[data-visible-unchecked="name"]` | shown while the checkbox `name` is off |
+| `[data-visible-changed="name"]` | shown while the input `name` differs from its `data-original` |
+| `fieldset[data-check-group]`, `[data-check-group-all]` | the box in the legend switches the whole group |
+| `data-action="generate-password"` `data-target="#id"` | puts a 20-character password into the field and copies it |
+| `.char-counter[data-counter-for][data-max]` | character counter (`<x-admin.forms.textarea :max="…">`) |
 
-Inertia visits are handled by the server: on 419 it returns to the same page
-with a "page expired, repeat the action" warning. Media uploads use
-`XMLHttpRequest` for the progress bar and go to sign-in on 401 and 419.
+Breadcrumbs and "Отмена" links that lead to the users or roles list return to it
+with the filters, sort and page it was left with (`modules/list-url.js`).
 
-Errors a form cannot show next to a field (service rules, missing permissions,
-network) are shown as toasts by `useServerErrors`.
+After a validation error the page scrolls to the first field with an error and
+opens the `<details>` around it. Every password field gets a show/hide button.
 
-## Lists and filters
+### Media field and editor
 
-`useIndexFilters(url, params)` reloads a list with the current filters, search
-(debounced by 300 ms) and sort, preserving state and scroll.
+`<x-admin.forms.media name="…" :value="…" store="url|id" type="image">` renders
+`[data-media-field]`: a hidden input, a preview and the "Выбрать"/"Убрать"
+buttons (with `media.view`). The buttons open the picker (`pickMedia()` from
+`widgets/picker.js`), which searches the library and, with `media.upload`,
+uploads new files. `store="id"` sends the media id, otherwise the URL.
 
-Filters accept several values. Values in one filter combine with OR, filters
-combine with AND. In the address a multi-value filter is a comma list
-(`?status=active,blocked`); `lib/filterList.ts` reads and writes it
-(`parseList`, `joinList`), builds the button summary (`listSummary`) and one
-chip per value (`listChips`, `chipTarget`, `without`). The page binds the
-filter to `NMultiSelect` and the applied values to `NFilterChips`, which emits
-removal of one chip or a reset of all.
+`<x-admin.forms.editor name="…" label="…" :value="…">` renders `[data-editor]`:
+Quill with a raw HTML mode. Images and file links come from the media library
+(the editor's `media` prop). Markup the visual editor would drop (tables,
+figures, `div`, named anchors and some other tags) keeps the field in HTML mode
+and asks before switching. The server must sanitize the saved HTML
+(`App\Support\Html\HtmlSanitizer`). The base pages do not use it; it is ready for
+project forms.
 
-A dropdown filter without a visible label gets `aria-label`. If a list has only
-search, chips are not needed: the value is visible in the field.
+### Page scripts
 
-`AdminPagination.vue` maps the Laravel paginator onto `NPagination`:
+- **Media library** (`[data-media-library]`): upload by button or drag and drop
+  with the same checks as the server (`lib/upload.js`), the file drawer
+  (`?file=<id>`) with crop, focal point and replace, the lightbox, grid/list view
+  (kept in `localStorage`), sorting and dragging files onto a folder. Changes are
+  form submits followed by a reload with a flash message.
+- **Permission matrix** (`[data-permission-matrix]` with `data-toggle-url` and
+  `data-bulk-url`): each checkbox is saved at once; group and row toggles send
+  one bulk request. Requests run one at a time and the box is rolled back on an
+  error.
+- **Settings** (`form[data-settings]`): tabs with the open one in `?tab=`, a
+  live preview of the accent color.
+- **Backups** (`[data-backups][data-pending]`): reloads every 4 seconds while a
+  dump is being created.
 
-- it takes `paginator` (`current_page`, `last_page`, `total`), `perPage` and
-  `perPageOptions` (the page gets them from the server, the
-  `App\Http\Requests\Concerns\PaginatesList` trait);
-- it hides while the list fits one page of the smallest size;
-- it supports jumping to a page and choosing the page size, and emits
-  `update:page` and `update:pageSize`.
+For a new page script, add `resources/js/admin/pages/xxx.js`, mark the page with
+a `data-…` attribute and add the pair to the `widgets` list in `admin.js`.
 
-## Common page elements
+## JSON requests, errors and the session
 
-**Breadcrumbs.** The page passes the trail to `usePageHeader`, and the layout
-renders it above the content with `NBreadcrumbs`. The last item is the current
-page and is added automatically:
+Scripts call JSON routes with `request()` from `lib/http.js`: it sends the
+session cookie, `Accept: application/json`, `X-Requested-With` and
+`X-CSRF-TOKEN` (from the `csrf-token` meta tag), and throws `HttpError` with the
+first validation message. Uploads use `XMLHttpRequest` (`lib/upload.js`) for the
+progress bar. A 401 or 419 raises the `admin:session-expired` event, and
+`modules/session-timeout.js` shows the "Сессия истекла" dialog with a reload
+button.
 
-```ts
-usePageHeader(() => ({
-    title: "Новый пользователь",
-    crumbs: [{ label: "Пользователи", href: listUrl("/admin/users") }],
-}));
-```
+The same module keeps an active session alive (`POST /admin/session/ping`) and
+warns before an idle one ends ("Сессия скоро завершится" → "Продолжить
+работу").
 
-**Save bar.** Form buttons sit in `NActionBar` with `:dirty`: the bar sticks to
-the bottom of the screen and says whether there are unsaved changes.
+Form submits need none of this: the server redirects back with field errors or a
+flash message (`success`, `info`, `warning`, `error`). `ui.flash` prints them,
+`lib/toast.js` runs them (success and info messages hide after 4 seconds, server
+errors and warnings stay until closed) and `showToast(text, type)` adds one from
+a script.
 
-**Tooltips.** `NIconTooltip` in the layout shows the `aria-label` of a button or
-link without text on hover and on keyboard focus. Elements with `title` and
-inside `data-no-tip` are skipped.
+## Theme, accent color, hotkeys
 
-**Tables on a phone.** Lists use `NDataTable stacked`: below 640 px rows turn
-into cards labelled with the column headers.
+**Theme.** The toggle stores `admin-theme` in `localStorage` and sets
+`data-theme="dark"` on `<html>`. A small inline script with the CSP nonce
+(`admin/layouts/head.blade.php`) applies it before the CSS loads.
 
-**Loading.** `useVisitState` tells a visit to another page from a reload of the
-same list when the request takes longer than 250 ms: on a page change the layout
-shows a skeleton, on a reload it dims tables and cards.
+**Accent color.** Settings → "Оформление" picks one of the
+`App\Enums\AccentPreset` colors for all users. The server puts the key on
+`<html data-accent>`, so the color is right from the first frame, and the
+settings page previews an unsaved choice. The preset tokens (`--accent`,
+`--accent-h`, `--accent-soft`, `--accent-on`, `--accent-ink`) for the light and
+dark themes live in `resources/css/admin/tokens/_accents.css`. A new preset goes
+into both places; `SettingsTest` checks that every key has light and dark
+tokens.
 
-**Tab in the address.** Settings keep the open tab in `?tab=`: a link or a reload
-opens the same tab. The address changes through `router.replace` without a
-request, and unsaved form values stay.
+**Hotkeys** are matched by the physical key, so they work in any layout:
 
-**HTML editor.** `HtmlEditor` is a rich-text field (`NRichText preset="full"`)
-with a raw HTML mode that highlights the markup (`admin/highlightHtml.ts`).
-Images and file links come from the media library through `MediaPicker`; the
-server sanitizes the saved HTML again (`App\Support\Html\HtmlSanitizer`).
-Content with named anchors (`<a name>`) opens in HTML mode, because the visual
-editor would drop them. The base pages do not use it; it is ready for project
-forms.
+| Keys | Action |
+| ---- | ------ |
+| `Ctrl/Cmd+K` | global search |
+| `/` | focus the list search (`[data-filter-search]`) |
+| `N` | create a record (`[data-hotkey-create]`) |
+| `Ctrl/Cmd+S`, `Ctrl/Cmd+Enter` | submit `form[data-main-form]` |
+| `?` (`Shift+/`) | the list of hotkeys |
 
-**Accent color.** Settings -> "Оформление" picks one of the
-`App\Services\System\AccentColor` presets for all users. The server puts the key
-on `<html data-accent>` (`admin.blade.php`), so the color is right from the first
-frame; `app.ts` updates the attribute from the shared `accent` prop after every
-visit, and the settings page previews an unsaved choice. The preset tokens
-(`--accent`, `--accent-h`, `--accent-soft`, `--accent-on`, `--accent-ink`) for
-the light and dark themes live in `admin/accents.css` and keep WCAG AA contrast.
-A new preset goes into both places; `SettingsTest` checks that every key has
-both themes. Write custom colors through these variables, not literal values.
+## CSS
+
+`admin.css` imports the files in order: tokens, utilities, layouts, components,
+pages. Colors, spacing and radii come from the custom properties in `tokens/`;
+the dark theme overrides them under `[data-theme="dark"]`. Add styles to the
+component file they belong to, or add a file and import it in `admin.css`.
 
 ## Checks and tests
 
 ```bash
-npm run typecheck      # vue-tsc
-npm run format:check   # Prettier
-npm run test:js        # node --test for tests/js/*.test.ts
-npm run build          # Vite build
-npm run test:e2e       # Playwright and axe, after npm run build
+npm run format:check   # Prettier over the scripts and tooling configs (npm run format fixes)
+npm run build          # production build
+npm run test:e2e       # Playwright + axe
 ```
 
-Tests in `tests/js/` run on the built-in `node --test`: Node 23.6 and newer
-strip TypeScript types itself, no build is needed. They cover media selection,
-the move payload, keyboard crop and focal point, the multi-value filter helpers
-and the HTML highlighter of `HtmlEditor`. Logic without DOM that can be checked
-on plain objects and Vue `ref`s goes there.
+The behaviour of pages is covered by the PHP feature tests in `tests/Feature`
+(HTTP and rendered views; they need no built assets). The browser tests in
+`tests/e2e` cover what only a browser shows: filters, the save bar, the accent
+preview, an upload, the phone layout and axe (WCAG 2.1 A/AA) checks in the light
+and dark themes.
 
-Browser tests (`tests/e2e/`) cover sign-in, breadcrumbs, filter chips, the
-settings tab in the address, the save bar, the accent color, tooltips, the
-dashboard actions and tables at 390 px, and run axe (WCAG 2.1 A and AA) over the
-main pages in both themes. Playwright needs Chromium
-(`npx playwright install chromium`, once).
-
-The working database is never used. `tests/e2e/server.ts` creates an empty
-SQLite file in `storage/framework/testing/e2e`, writes `.env.e2e` and starts the
-application with `APP_ENV=e2e`, so Laravel does not read `.env`. The config
-cache points to a file that does not exist. Before migrating, the script asks
-the loaded application which database it uses and stops unless it is that file. It then runs migrations and seeders
-(`admin@example.com` / `password123`) and starts PHP's built-in server on port
-8765 (`E2E_PORT`; the PHP binary is `E2E_PHP`). `php artisan serve` is not
-suitable: it restarts PHP without the environment variables, and the new
-process would read `.env`.
+Before the first e2e run: `npm run build` and `npx playwright install chromium`.
+The server script runs on a Node.js that executes TypeScript files directly
+(22.18 or newer). `tests/e2e/server.ts` starts PHP on port 8765 (`E2E_PORT`; the
+binary from `E2E_PHP`) with its own SQLite file and storage folder under
+`storage/framework/testing/e2e`, writes `.env.e2e`, and stops unless the
+application reports exactly that database and folder — the working database and
+`storage/` are not touched.

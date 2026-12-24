@@ -33,8 +33,8 @@ with one job per layer (docblock of `App\Http\Controllers\Controller`):
 5. **Services** keep the domain invariants (anti-escalation, protected roles,
    your own account) whoever calls them, and report them as 422.
 
-`can()` in Vue (`resources/js/lib/can.ts`, fed by `auth.can`) only hides
-buttons. The server stays the source of truth.
+`@can` / `$user->can()` in the Blade views only hide buttons and links. The
+server stays the source of truth.
 
 ### Superadmin and roles
 
@@ -42,7 +42,7 @@ buttons. The server stays the source of truth.
   (`admin`). `Gate::before`, registered in `App\Providers\AppServiceProvider`
   (it asks `RbacGuard::isSuperadmin()`), lets it pass every ability and policy
   check, including route `permission:` middleware, so a missing permission row
-  can never lock it out. `auth.can` lists every permission for it.
+  can never lock it out.
 - The superadmin role's permission set is **immutable**: the matrix locks its
   column, and the role form and the matrix reject any change with 422.
 - **System roles** (`roles.is_system`: `admin`, `operator`) cannot be deleted or
@@ -54,15 +54,15 @@ buttons. The server stays the source of truth.
   themselves (`RbacGuard::canGrantPermission()`, the `GrantablePermission` and
   `AssignableRole` validation rules). This stops a `roles.edit` or
   `permissions.edit` holder from stripping the role of someone above them. The
-  role resources expose the result as `can_delete`.
+  views show the buttons according to the same policy.
 - **User management rule** (`UserPolicy::update` / `delete` / `restore` /
   `forceDelete`): a non-superadmin may edit, block, delete, restore or delete
   permanently a user only when the target has no system role and no permission
   the actor lacks (`RbacGuard::coversUser()`). Everyone may manage their own
   account, but cannot remove the superadmin role from themselves, block or
   delete themselves (service rules, they apply to the superadmin too). Keeping a
-  role the user already has is not a new grant. The user resources expose the
-  result as `can_manage`.
+  role the user already has is not a new grant. The views show the buttons
+  according to the same policy.
 - **Permissions** are defined in code (`RolePermissionSeeder::PERMISSIONS`,
   migrations through `App\Support\Migrations\PermissionMigration::add()` and
   `::rename()`), so they carry no "system" flag. The panel only toggles the role
@@ -72,8 +72,7 @@ buttons. The server stays the source of truth.
 Permissions: `users.{view,create,edit,delete,export}`,
 `roles.{view,create,edit,delete}`, `permissions.{view,edit}`,
 `media.{view,upload,edit,delete}`, `activity-log.{view,delete}`,
-`settings.{view,edit}`, `backups.{view,download,create,delete}`,
-`queue.{view,manage}`. The `operator` role gets the media permissions by default
+`settings.{view,edit}`, `backups.{view,download,create,delete}`. The `operator` role gets the media permissions by default
 (`RolePermissionSeeder::OPERATOR_PERMISSIONS`).
 
 ## Notation
@@ -160,7 +159,7 @@ A file counts as used when a place registered in
 image settings by default, plus the foreign keys and text fields a project
 registers.
 
-### Activity log, settings, backups, queue
+### Activity log, settings, backups
 
 | Method | URI | Route | Notes |
 | ------ | --- | ----- | ----- |
@@ -170,12 +169,10 @@ registers.
 | GET | `/settings` | `settings.view` | |
 | PUT | `/settings` | `settings.edit` | `UpdateSettingsRequest` |
 | GET | `/backups` | `backups.view` | dump list, pending/failed state, nightly backup warning |
+| GET | `/backups/media` | `backups.download` | ZIP of every media file (`BackupController@media`); logged as `media_exported`; with no files, redirect back with `info` |
 | GET | `/backups/{file}` | `backups.download` | download; logged. A dump holds every password hash, hence its own permission |
 | POST | `/backups` | `backups.create` | dispatches a `CreateBackup` job (one at a time; with the default `sync` queue it runs during the request); logged |
 | DELETE | `/backups/{file}` | `backups.delete` | logged |
-| GET | `/queue` | `queue.view` | `QueueFilterRequest`; jobs, failed jobs, stalled-queue warning |
-| POST | `/queue/failed/retry-all`, `/queue/failed/{uuid}/retry` | `queue.manage` | |
-| DELETE | `/queue/failed/{uuid}`, `/queue/failed` | `queue.manage` | |
 
 ---
 
@@ -185,10 +182,10 @@ registers.
 
 | Code | When |
 | ---- | ---- |
-| **302 → `/admin/login`** | unauthenticated request; JSON requests get **401** (`apiFetch` then opens the login page) |
+| **302 → `/admin/login`** | unauthenticated request; JSON requests get **401** (the admin scripts then show the "Сессия истекла" dialog) |
 | **403** | missing permission (route middleware or FormRequest) or a record above the actor (`UserPolicy`/`RolePolicy`) |
 | **404** | model not found, record not in the trash, a backup file that does not exist, single-session sign-out without database sessions |
-| **419** | stale CSRF token. Inertia/forms: redirect back with the warning "Страница устарела, повторите действие". `apiFetch`: refreshes the token and retries once |
+| **419** | stale CSRF token. Forms: redirect back with the warning "Страница устарела, повторите действие". Script requests get the 419 and show the "Сессия истекла" dialog |
 | **422** | FormRequest validation (including list filters and export formats) or a domain rule (below) |
 | **429** | rate limit exceeded |
 
@@ -206,7 +203,7 @@ registers.
 ### Domain errors (422)
 
 Raised as `ValidationException::withMessages([...])` or by validation rules:
-Inertia shows them as field errors after a redirect back.
+forms show them as field errors after a redirect back, script requests get them in the JSON body.
 
 | Route | Key | Message |
 | ----- | --- | ------- |

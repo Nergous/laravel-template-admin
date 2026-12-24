@@ -4,8 +4,12 @@ namespace Tests;
 
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use DOMDocument;
+use DOMNode;
+use DOMXPath;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -38,14 +42,57 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * The test suite runs pure PHP (no `npm run build`), so the Vite manifest is
-     * absent. Stub Vite out globally — `@vite` in admin.blade.php would otherwise
-     * throw ViteManifestNotFoundException on every Inertia full-page render.
+     * absent. Stub Vite out globally — `@vite` in the admin layouts would otherwise
+     * throw ViteManifestNotFoundException on every page render.
      */
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->withoutVite();
+    }
+
+    protected function xpath(TestResponse $response): DOMXPath
+    {
+        $document = new DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return new DOMXPath($document);
+    }
+
+    /**
+     * Trimmed texts (or attribute values) of the nodes of the rendered page
+     * matching an XPath query: for assertions on particular rows and controls.
+     *
+     * @return list<string>
+     */
+    protected function htmlValues(TestResponse $response, string $query): array
+    {
+        return array_map(
+            fn (DOMNode $node) => trim((string) $node->textContent),
+            iterator_to_array($this->xpath($response)->query($query), false),
+        );
+    }
+
+    /**
+     * Sidebar links of an admin page with their count badges (null — no badge).
+     *
+     * @return array<string, string|null>
+     */
+    protected function sidebarBadges(TestResponse $response): array
+    {
+        $xpath = $this->xpath($response);
+        $badges = [];
+
+        foreach ($xpath->query('//nav[@class="menu"]//a') as $link) {
+            $badge = trim($xpath->evaluate('string(.//span[@class="menu-badge"])', $link));
+            $badges[trim($xpath->evaluate('string(.//span[@class="menu-item-label"])', $link))] = $badge === '' ? null : $badge;
+        }
+
+        return $badges;
     }
 
     /**

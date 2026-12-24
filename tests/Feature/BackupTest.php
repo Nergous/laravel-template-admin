@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -181,15 +180,15 @@ class BackupTest extends TestCase
         $this->get('/admin/backups')->assertForbidden();
 
         $this->actingAsUserWith(['backups.view']);
-        $this->get('/admin/backups')
+        $response = $this->get('/admin/backups')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Backups/Index')
-                ->where('backups.0.name', 'db-20260924-120000-manual.sqlite')
-                ->where('backups.0.kind', 'manual')
-                ->where('offsite', null)
-                ->where('keep.manual', 5)
-            );
+            ->assertViewIs('admin.backups.index')
+            ->assertViewHas('offsite')
+            ->assertSee('db-20260924-120000-manual.sqlite');
+        $this->assertSame('db-20260924-120000-manual.sqlite', $response->viewData('backups')[0]['name']);
+        $this->assertSame('manual', $response->viewData('backups')[0]['kind']);
+        $this->assertNull($response->viewData('offsite'));
+        $this->assertSame(5, $response->viewData('keep')['manual']);
     }
 
     public function test_store_creates_a_manual_backup_and_logs_it(): void
@@ -252,9 +251,9 @@ class BackupTest extends TestCase
         $this->assertStringNotContainsString('blocker', json_encode($log->changes));
         $this->assertFalse(Cache::has(BackupManager::PENDING_KEY));
 
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page
-            ->where('pending', false)
-            ->where('lastFailure.message', 'Ошибка при создании дампа. Подробности — в журнале сервера.'));
+        $page = $this->get('/admin/backups')->assertSee('Последняя ручная копия не создана.');
+        $this->assertFalse($page->viewData('pending'));
+        $this->assertSame('Ошибка при создании дампа. Подробности — в журнале сервера.', $page->viewData('lastFailure')['message']);
     }
 
     public function test_store_does_not_queue_a_second_dump_while_one_is_pending(): void
@@ -266,7 +265,9 @@ class BackupTest extends TestCase
         $this->post('/admin/backups')->assertSessionHas('info', 'Резервная копия уже создаётся');
 
         Queue::assertPushed(CreateBackup::class, 1);
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page->where('pending', true));
+        $this->get('/admin/backups')
+            ->assertViewHas('pending', true)
+            ->assertSee('Копия создаётся в фоне');
     }
 
     public function test_missing_dump_tool_reports_how_to_fix_it(): void
@@ -420,9 +421,9 @@ class BackupTest extends TestCase
         $this->assertSame(1, ActivityLog::where('action', 'backup_failed')->count());
 
         $this->actingAsUserWith(['backups.view']);
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page
-            ->where('pending', false)
-            ->where('lastFailure.message', fn (string $message) => str_contains($message, 'BACKUP_TIMEOUT')));
+        $page = $this->get('/admin/backups')->assertSee('BACKUP_TIMEOUT');
+        $this->assertFalse($page->viewData('pending'));
+        $this->assertStringContainsString('BACKUP_TIMEOUT', $page->viewData('lastFailure')['message']);
     }
 
     public function test_failed_scheduled_backup_is_flagged_until_the_next_successful_run(): void
@@ -430,15 +431,15 @@ class BackupTest extends TestCase
         $event = $this->scheduledBackupEvent();
         app(BackupService::class)->create();
         $this->actingAsUserWith(['backups.view']);
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page->where('scheduleWarning', null));
+        $this->assertNull($this->get('/admin/backups')->assertOk()->viewData('scheduleWarning'));
 
         Carbon::setTestNow(Carbon::parse('2026-09-25 03:00:00', 'UTC'));
         $event->finish($this->app, 1);
 
         $this->assertTrue(Cache::has(BackupService::SCHEDULED_FAILURE_KEY));
         $this->assertSame(1, ActivityLog::where('action', 'backup_failed')->count());
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page
-            ->where('scheduleWarning.message', fn (string $message) => str_contains($message, 'завершился ошибкой')));
+        $page = $this->get('/admin/backups')->assertSee('завершился ошибкой');
+        $this->assertStringContainsString('завершился ошибкой', $page->viewData('scheduleWarning')['message']);
 
         $event->finish($this->app, 0);
         $this->assertFalse(Cache::has(BackupService::SCHEDULED_FAILURE_KEY));
@@ -447,8 +448,8 @@ class BackupTest extends TestCase
     public function test_backups_page_warns_when_the_newest_scheduled_dump_is_too_old(): void
     {
         $this->actingAsUserWith(['backups.view']);
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page
-            ->where('scheduleWarning.message', fn (string $message) => str_contains($message, 'Плановых копий нет')));
+        $page = $this->get('/admin/backups')->assertSee('Плановых копий нет');
+        $this->assertStringContainsString('Плановых копий нет', $page->viewData('scheduleWarning')['message']);
 
         app(BackupService::class)->create();
         app(BackupService::class)->create('manual');
@@ -456,9 +457,9 @@ class BackupTest extends TestCase
         // A fresh manual dump does not hide a stalled scheduler.
         app(BackupService::class)->create('manual');
 
-        $this->get('/admin/backups')->assertInertia(fn (Assert $page) => $page
-            ->where('scheduleWarning.at', '2026-09-24T12:00:00+00:00')
-            ->where('scheduleWarning.message', fn (string $message) => str_contains($message, 'больше 26 часов')));
+        $page = $this->get('/admin/backups')->assertSee('больше 26 часов');
+        $this->assertSame('2026-09-24T12:00:00+00:00', $page->viewData('scheduleWarning')['at']);
+        $this->assertStringContainsString('больше 26 часов', $page->viewData('scheduleWarning')['message']);
     }
 
     /** The app:db-backup event registered in routes/console.php. */

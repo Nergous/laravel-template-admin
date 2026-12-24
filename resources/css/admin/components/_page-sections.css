@@ -1,0 +1,58 @@
+/* resources/css/admin/components/_page-sections.css */
+
+/* ---------- ЗАГОЛОВОК СТРАНИЦЫ ---------- */
+.page-subtitle {
+    font-size: var(--text-base);
+    font-weight: var(--font-normal);
+    color: var(--color-text-muted);
+    margin-top: calc(-1 * var(--space-2));
+    margin-bottom: var(--space-6);
+}
+
+/* Хлебные крошки + заголовок */
+.page-header-with-breadcrumbs {
+    margin-bottom: var(--space-4);
+}
+
+.page-header-with-breadcrumbs .page-title {
+    margin-bottom: var(--space-1);
+}
+
+/* ---------- СЕКЦИИ СТРАНИЦЫ ---------- */
+.page-section {
+    margin-bottom: var(--page-section-gap);
+}
+
+.page-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+}
+
+.section-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--color-text-base);
+}
+
+.section-description {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-top: var(--space-1);
+}
+
+/* ---------- РАЗДЕЛИТЕЛИ ---------- */
+.page-divider {
+    height: 1px;
+    background-color: var(--color-border);
+    margin: var(--space-8) 0;
+}
+
+.page-divider-light {
+    background-color: var(--color-gray-100);
+}

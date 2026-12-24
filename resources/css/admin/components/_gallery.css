@@ -1,0 +1,294 @@
+/* resources/css/admin/gallery.css */
+
+/* ---------- КОНТЕЙНЕР ГАЛЕРЕИ ---------- */
+.gallery-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gallery-gap);
+    margin-top: var(--space-3);
+}
+
+/* ---------- БАЗОВЫЙ ЭЛЕМЕНТ ГАЛЕРЕИ ---------- */
+.gallery-item {
+    position: relative;
+    width: var(--gallery-item-size);
+    height: var(--gallery-item-size);
+    border-radius: var(--gallery-border-radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    cursor: grab;
+    transition: opacity var(--transition-base);
+}
+
+.gallery-item:active {
+    cursor: grabbing;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Состояние "удалён" */
+.gallery-item.removed {
+    opacity: var(--gallery-removed-opacity);
+}
+
+.gallery-item.removed .gallery-remove-btn {
+    background: var(--gallery-overlay-hover);
+}
+
+/* Состояние "перетаскивается" */
+.gallery-item.dragging {
+    opacity: var(--gallery-removed-opacity);
+    outline: var(--gallery-drag-outline);
+    outline-offset: 2px;
+    cursor: grabbing;
+}
+
+/* ---------- КНОПКА УДАЛЕНИЯ ---------- */
+.gallery-remove-btn {
+    position: absolute;
+    top: var(--space-1); /* 4px */
+    right: var(--space-1); /* 4px */
+    width: 1.375rem; /* 22px */
+    height: 1.375rem; /* 22px */
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--gallery-overlay-bg);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-base);
+    z-index: 2;
+    padding: 0;
+}
+
+.gallery-remove-btn:hover {
+    background: var(--gallery-overlay-hover);
+}
+
+.gallery-remove-btn svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ---------- DRAG HANDLE (РУЧКА ПЕРЕТАСКИВАНИЯ) ---------- */
+.gallery-drag-handle {
+    position: absolute;
+    top: var(--space-1); /* 4px */
+    left: var(--space-1); /* 4px */
+    width: 1.375rem; /* 22px */
+    height: 1.375rem; /* 22px */
+    border-radius: var(--radius-full);
+    background: var(--gallery-handle-bg);
+    color: var(--color-white);
+    font-size: 0.75rem;
+    line-height: 1;
+    font-family: monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    z-index: 2;
+    cursor: grab;
+    user-select: none;
+    letter-spacing: 0;
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.gallery-item:hover .gallery-drag-handle,
+.gallery-existing-item:hover .gallery-drag-handle,
+.gallery-preview-item:hover .gallery-drag-handle {
+    opacity: 1;
+}
+
+.gallery-drag-handle svg {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+/* Убираем стандартный курсор grab у ручки при активном перетаскивании */
+.gallery-item.dragging .gallery-drag-handle,
+.gallery-existing-item.dragging .gallery-drag-handle,
+.gallery-preview-item.dragging .gallery-drag-handle {
+    cursor: grabbing;
+}
+
+/* ---------- АЛИАСЫ (preview/existing используют те же стили что gallery-item) ---------- */
+.gallery-preview-item,
+.gallery-existing-item {
+    position: relative;
+    width: var(--gallery-item-size);
+    height: var(--gallery-item-size);
+    border-radius: var(--gallery-border-radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    transition: opacity var(--transition-base);
+}
+
+.gallery-existing-item {
+    cursor: grab;
+}
+
+.gallery-existing-item:active {
+    cursor: grabbing;
+}
+
+.gallery-preview-item img,
+.gallery-existing-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.gallery-existing-item.removed,
+.gallery-preview-item.removed {
+    opacity: var(--gallery-removed-opacity);
+}
+
+.gallery-existing-item.dragging {
+    opacity: var(--gallery-removed-opacity);
+    outline: var(--gallery-drag-outline);
+    outline-offset: 2px;
+    cursor: grabbing;
+}
+
+.gallery-preview-remove {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: var(--radius-full);
+    border: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    appearance: none;
+    background: var(--gallery-overlay-bg);
+    color: var(--color-white);
+    font-size: 0;
+    line-height: 0;
+    cursor: pointer;
+    transition: background var(--transition-base);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    align-content: center;
+}
+
+.gallery-preview-remove::before,
+.gallery-preview-remove::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 0.625rem;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+.gallery-preview-remove::before {
+    transform: rotate(45deg);
+}
+
+.gallery-preview-remove::after {
+    transform: rotate(-45deg);
+}
+
+.gallery-preview-remove:hover {
+    background: var(--gallery-overlay-hover);
+}
+
+.gallery-existing-item.removed .gallery-preview-remove,
+.gallery-preview-item.removed .gallery-preview-remove {
+    background: var(--gallery-overlay-hover);
+}
+
+/* ---------- ОБЛАСТЬ ЗАГРУЗКИ (опционально) ---------- */
+.gallery-upload-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--gallery-item-size);
+    height: var(--gallery-item-size);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--gallery-border-radius);
+    background: var(--color-background-alt);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    flex-shrink: 0;
+}
+
+.gallery-upload-zone:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-surface);
+}
+
+.gallery-upload-zone.drag-over {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    color: var(--color-white);
+}
+
+.gallery-upload-zone svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: var(--space-1);
+}
+
+.gallery-upload-zone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-2);
+}
+
+/* ---------- ПРОГРЕСС-БАР ЗАГРУЗКИ (опционально) ---------- */
+.gallery-upload-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    z-index: 3;
+}
+
+.gallery-upload-progress-bar {
+    height: 100%;
+    background: var(--color-success);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* ---------- СЧЁТЧИК ЭЛЕМЕНТОВ (опционально) ---------- */
+.gallery-count {
+    display: inline-block;
+    margin-left: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+.gallery-count.warning {
+    color: var(--color-warning);
+}
+
+.gallery-count.error {
+    color: var(--color-danger);
+}

@@ -1,0 +1,38 @@
+/* resources/css/admin/components/_spinner.css */
+
+/* ---------- СПИННЕР ---------- */
+.spinner {
+    width: var(--spinner-size);
+    height: var(--spinner-size);
+    border: var(--spinner-border-width) solid var(--spinner-border-color);
+    border-top-color: var(--spinner-border-top-color);
+    border-radius: var(--radius-full);
+    animation: spin var(--spinner-animation-duration) linear infinite;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+/* Размеры спиннера */
+.spinner-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+}
+
+.spinner-lg {
+    width: 2rem;
+    height: 2rem;
+    border-width: 3px;
+}
+
+/* Спиннер на белом фоне */
+.spinner-light {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: var(--color-white);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

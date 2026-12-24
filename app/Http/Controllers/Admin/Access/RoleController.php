@@ -5,22 +5,18 @@ namespace App\Http\Controllers\Admin\Access;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Access\RoleFilterRequest;
 use App\Http\Requests\Access\RoleRequest;
-use App\Http\Resources\Access\RoleDetailsResource;
-use App\Http\Resources\Access\RoleResource;
 use App\Models\Role;
 use App\Services\Access\PermissionCatalog;
 use App\Services\Access\RoleService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Role management: list, CRUD and the role's permission set.
  *
- * The controller handles HTTP: it validates input (RoleRequest), builds the
- * Inertia props (including grouped permissions and authorship data) and
- * redirects. Access is defined by the routes (roles.* permissions, RolePolicy
+ * The controller handles HTTP: it validates input (RoleRequest), passes data
+ * to the views (including grouped permissions and authorship) and redirects. Access is defined by the routes (roles.* permissions, RolePolicy
  * via "can:update,role" / "can:delete,role"). Orchestration and invariants
  * (transactions, syncPermissions, change logging, system role protection) live
  * in App\Services\Access\RoleService.
@@ -39,9 +35,9 @@ class RoleController extends Controller
     /**
      * Role list with permission and user counts, search, sorting and page size.
      */
-    public function index(RoleFilterRequest $request): Response|RedirectResponse
+    public function index(RoleFilterRequest $request): View|RedirectResponse
     {
-        // Permissions are loaded for RolePolicy (can_edit).
+        // Permissions are loaded for RolePolicy (edit and delete buttons).
         $roles = $this->roles->listQuery($request->search())
             ->with('permissions:id,name')
             ->withCount(['permissions', 'users'])
@@ -54,23 +50,18 @@ class RoleController extends Controller
             return $redirect;
         }
 
-        // Return only what the overview needs; the show page and forms load more.
-        $roles->through(fn (Role $role) => (new RoleResource($role))->resolve($request));
-
-        return Inertia::render('Roles/Index', [
+        return view('admin.roles.index', [
             'roles' => $roles,
             'permissionsTotal' => $this->permissions->count(),
-            'filters' => ['search' => $request->search()],
             ...$request->sortProps(),
-            ...$request->perPageProps(),
         ]);
     }
 
-    public function create(): Response
+    public function create(): View
     {
-        return Inertia::render('Roles/FormPage', [
-            'mode' => 'create',
-            'allPermissions' => $this->permissions->grouped(),
+        return view('admin.roles.form', [
+            'role' => null,
+            'groups' => $this->permissions->matrixGroups(),
         ]);
     }
 
@@ -84,12 +75,11 @@ class RoleController extends Controller
             ->with('success', 'Роль создана');
     }
 
-    public function edit(Request $request, Role $role): Response
+    public function edit(Role $role): View
     {
-        return Inertia::render('Roles/FormPage', [
-            'mode' => 'edit',
-            'role' => $this->roleDetails($request, $role),
-            'allPermissions' => $this->permissions->grouped(),
+        return view('admin.roles.form', [
+            'role' => $this->loadDetails($role),
+            'groups' => $this->permissions->matrixGroups(),
         ]);
     }
 
@@ -116,18 +106,16 @@ class RoleController extends Controller
             ->with('success', 'Роль удалена');
     }
 
-    public function show(Request $request, Role $role): Response
+    public function show(Role $role): View
     {
-        return Inertia::render('Roles/Show', [
-            'role' => $this->roleDetails($request, $role),
+        return view('admin.roles.show', [
+            'role' => $this->loadDetails($role),
+            'groups' => $this->permissions->matrixGroups(),
         ]);
     }
 
-    /** @return array<string, mixed> */
-    private function roleDetails(Request $request, Role $role): array
+    private function loadDetails(Role $role): Role
     {
-        $role->load(['permissions:id,name', 'creator:id,name', 'editor:id,name'])->loadCount('users');
-
-        return (new RoleDetailsResource($role))->resolve($request);
+        return $role->load(['permissions:id,name', 'creator:id,name', 'editor:id,name'])->loadCount('users');
     }
 }

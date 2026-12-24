@@ -12,7 +12,6 @@ use App\Support\Media\MediaFiles;
 use App\Support\Selection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -105,16 +104,11 @@ class MediaReferencesTest extends TestCase
         $this->image('unused');
         app(Settings::class)->set('seo', 'og_image', $used->url());
 
-        $this->get(route('admin.media.index', ['usage' => 'used']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.id', $used->id)
-            );
-        $this->get(route('admin.media.index', ['usage' => 'unused']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.original_name', 'unused.webp')
-            );
+        $response = $this->get(route('admin.media.index', ['usage' => 'used']))->assertOk();
+        $this->assertSame([$used->id], collect($response->viewData('media')->items())->pluck('id')->all());
+
+        $response = $this->get(route('admin.media.index', ['usage' => 'unused']))->assertOk();
+        $this->assertSame(['unused.webp'], collect($response->viewData('media')->items())->pluck('original_name')->all());
     }
 
     public function test_links_follow_a_changed_file(): void
@@ -134,15 +128,13 @@ class MediaReferencesTest extends TestCase
 
     public function test_usage_filter_finds_images_without_alt(): void
     {
+        Storage::fake('public');
         $this->actingAsUserWith(['media.view']);
         $this->image('no-alt');
         $this->image('with-alt', 'Подпись');
 
-        $this->get(route('admin.media.index', ['usage' => 'no_alt']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('media.data', 1)
-                ->where('media.data.0.original_name', 'no-alt.webp')
-            );
+        $response = $this->get(route('admin.media.index', ['usage' => 'no_alt']))->assertOk();
+        $this->assertSame(['no-alt.webp'], collect($response->viewData('media')->items())->pluck('original_name')->all());
     }
 
     private function image(string $name, ?string $alt = null): Media

@@ -1,0 +1,48 @@
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*                         ADMIN PANEL — MAIN ENTRY                            */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Токены и базовые стили */
+@import "./tokens/_variables.css";
+@import "./tokens/_theme-dark.css";
+@import "./tokens/_accents.css";
+@import "./tokens/_reset.css";
+@import "./tokens/_typography.css";
+
+/* 2. Утилиты */
+@import "./utilities/_colors.css";
+@import "./utilities/_typography.css";
+@import "./utilities/_spacing.css";
+@import "./utilities/_layout.css";
+
+/* 3. Лейауты */
+@import "./layouts/_content.css";
+@import "./layouts/_sidebar.css";
+
+/* 4. Компоненты */
+@import "./components/_buttons.css";
+@import "./components/_forms.css";
+@import "./components/_card.css";
+@import "./components/_table.css";
+@import "./components/_filters.css";
+@import "./components/_pagination.css";
+@import "./components/_badges.css";
+@import "./components/_modal.css";
+@import "./components/_flash-messages.css";
+@import "./components/_autocomplete.css";
+@import "./components/_gallery.css";
+@import "./components/_upload.css";
+@import "./components/_spinner.css";
+@import "./components/_progress-bar.css";
+@import "./components/_floating-action-bar.css";
+@import "./components/_bulk-bar.css";
+@import "./components/_empty-state.css";
+@import "./components/_stats.css";
+@import "./components/_page-sections.css";
+@import "./components/_admin-extras.css";
+@import "./components/_ui-overhaul.css";
+@import "./components/_admin-ui.css";
+
+/* 5. Страницы */
+@import "./pages/_dashboard.css";
+@import "./pages/_auth.css";

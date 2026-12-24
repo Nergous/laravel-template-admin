@@ -1,0 +1,84 @@
+/* resources/css/admin/utilities/_typography.css */
+
+/* Веса шрифтов */
+.font-normal {
+    font-weight: var(--font-normal) !important;
+}
+.font-medium {
+    font-weight: var(--font-medium) !important;
+}
+.font-semibold {
+    font-weight: var(--font-semibold) !important;
+}
+.font-bold {
+    font-weight: var(--font-bold) !important;
+}
+
+/* Размеры шрифтов */
+.text-xs {
+    font-size: var(--text-xs) !important;
+}
+.text-sm {
+    font-size: var(--text-sm) !important;
+}
+.text-base {
+    font-size: var(--text-base) !important;
+}
+.text-lg {
+    font-size: var(--text-lg) !important;
+}
+.text-xl {
+    font-size: var(--text-xl) !important;
+}
+.text-2xl {
+    font-size: var(--text-2xl) !important;
+}
+
+/* Выравнивание текста */
+.text-left {
+    text-align: left !important;
+}
+.text-center {
+    text-align: center !important;
+}
+.text-right {
+    text-align: right !important;
+}
+
+/* Цвета текста — см. utilities/_colors.css */
+
+/* Трансформация текста */
+.uppercase {
+    text-transform: uppercase !important;
+}
+.lowercase {
+    text-transform: lowercase !important;
+}
+.capitalize {
+    text-transform: capitalize !important;
+}
+
+/* Перенос текста */
+.truncate {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+.whitespace-normal {
+    white-space: normal !important;
+}
+.whitespace-nowrap {
+    white-space: nowrap !important;
+}
+
+/* Декорация текста */
+.underline {
+    text-decoration: underline !important;
+}
+.line-through {
+    text-decoration: line-through !important;
+}
+.no-underline {
+    text-decoration: none !important;
+}

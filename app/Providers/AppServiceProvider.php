@@ -7,11 +7,13 @@ use App\Observers\MediaTextObserver;
 use App\Services\Access\RbacGuard;
 use App\Services\Auth\LoginThrottle;
 use App\Services\Media\MediaReferenceRegistry;
+use App\View\Composers\AdminLayoutComposer;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         $gate->before(fn ($user) => $user instanceof User && $this->app->make(RbacGuard::class)->isSuperadmin($user) ? true : null);
 
         RateLimiter::for('login', fn (Request $request) => $this->app->make(LoginThrottle::class)->limits($request));
+
+        View::composer(['admin.layouts.app', 'admin.auth.login', 'admin.error'], AdminLayoutComposer::class);
 
         // The index of media references in texts is reset when any model from
         // the registry changes: a new field with files is added only to MediaReferenceRegistry.

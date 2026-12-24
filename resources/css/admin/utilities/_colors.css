@@ -1,0 +1,461 @@
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*                            🎨 УТИЛИТЫ ЦВЕТОВ                                 */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*                                ФОНЫ (background)                             */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* White / Black */
+.bg-white {
+    background-color: var(--color-white) !important;
+}
+.bg-black {
+    background-color: var(--color-black) !important;
+}
+
+/* Gray scale */
+.bg-gray-50 {
+    background-color: var(--color-gray-50) !important;
+}
+.bg-gray-100 {
+    background-color: var(--color-gray-100) !important;
+}
+.bg-gray-200 {
+    background-color: var(--color-gray-200) !important;
+}
+.bg-gray-300 {
+    background-color: var(--color-gray-300) !important;
+}
+.bg-gray-400 {
+    background-color: var(--color-gray-400) !important;
+}
+.bg-gray-500 {
+    background-color: var(--color-gray-500) !important;
+}
+.bg-gray-600 {
+    background-color: var(--color-gray-600) !important;
+}
+.bg-gray-700 {
+    background-color: var(--color-gray-700) !important;
+}
+.bg-gray-800 {
+    background-color: var(--color-gray-800) !important;
+}
+.bg-gray-900 {
+    background-color: var(--color-gray-900) !important;
+}
+
+/* Blue */
+.bg-light-blue {
+    background-color: var(--color-light-blue) !important;
+}
+.bg-blue {
+    background-color: var(--color-blue) !important;
+}
+.bg-dark-blue {
+    background-color: var(--color-dark-blue) !important;
+}
+
+/* Red */
+.bg-light-red {
+    background-color: var(--color-light-red) !important;
+}
+.bg-red {
+    background-color: var(--color-red) !important;
+}
+.bg-dark-red {
+    background-color: var(--color-dark-red) !important;
+}
+
+/* Green */
+.bg-light-green {
+    background-color: var(--color-light-green) !important;
+}
+.bg-green {
+    background-color: var(--color-green) !important;
+}
+.bg-dark-green {
+    background-color: var(--color-dark-green) !important;
+}
+
+/* Yellow */
+.bg-light-yellow {
+    background-color: var(--color-light-yellow) !important;
+}
+.bg-yellow {
+    background-color: var(--color-yellow) !important;
+}
+.bg-dark-yellow {
+    background-color: var(--color-dark-yellow) !important;
+}
+
+/* Purple */
+.bg-light-purple {
+    background-color: var(--color-light-purple) !important;
+}
+.bg-purple {
+    background-color: var(--color-purple) !important;
+}
+.bg-dark-purple {
+    background-color: var(--color-dark-purple) !important;
+}
+
+/* Pink */
+.bg-light-pink {
+    background-color: var(--color-light-pink) !important;
+}
+.bg-pink {
+    background-color: var(--color-pink) !important;
+}
+.bg-dark-pink {
+    background-color: var(--color-dark-pink) !important;
+}
+
+/* Indigo */
+.bg-light-indigo {
+    background-color: var(--color-light-indigo) !important;
+}
+.bg-indigo {
+    background-color: var(--color-indigo) !important;
+}
+.bg-dark-indigo {
+    background-color: var(--color-dark-indigo) !important;
+}
+
+/* Teal */
+.bg-light-teal {
+    background-color: var(--color-light-teal) !important;
+}
+.bg-teal {
+    background-color: var(--color-teal) !important;
+}
+.bg-dark-teal {
+    background-color: var(--color-dark-teal) !important;
+}
+
+/* Semantic backgrounds */
+.bg-primary {
+    background-color: var(--color-primary) !important;
+}
+.bg-primary-light {
+    background-color: var(--color-primary-light) !important;
+}
+.bg-primary-dark {
+    background-color: var(--color-primary-dark) !important;
+}
+.bg-danger {
+    background-color: var(--color-danger) !important;
+}
+.bg-success {
+    background-color: var(--color-success) !important;
+}
+.bg-warning {
+    background-color: var(--color-warning) !important;
+}
+.bg-info {
+    background-color: var(--color-info) !important;
+}
+
+/* UI backgrounds */
+.bg-surface {
+    background-color: var(--color-surface) !important;
+}
+.bg-background {
+    background-color: var(--color-background) !important;
+}
+.bg-background-alt {
+    background-color: var(--color-background-alt) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*                                ТЕКСТ (color)                                 */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* White / Black */
+.text-white {
+    color: var(--color-white) !important;
+}
+.text-black {
+    color: var(--color-black) !important;
+}
+
+/* Gray scale */
+.text-gray-50 {
+    color: var(--color-gray-50) !important;
+}
+.text-gray-100 {
+    color: var(--color-gray-100) !important;
+}
+.text-gray-200 {
+    color: var(--color-gray-200) !important;
+}
+.text-gray-300 {
+    color: var(--color-gray-300) !important;
+}
+.text-gray-400 {
+    color: var(--color-gray-400) !important;
+}
+.text-gray-500 {
+    color: var(--color-gray-500) !important;
+}
+.text-gray-600 {
+    color: var(--color-gray-600) !important;
+}
+.text-gray-700 {
+    color: var(--color-gray-700) !important;
+}
+.text-gray-800 {
+    color: var(--color-gray-800) !important;
+}
+.text-gray-900 {
+    color: var(--color-gray-900) !important;
+}
+
+/* Blue */
+.text-light-blue {
+    color: var(--color-light-blue) !important;
+}
+.text-blue {
+    color: var(--color-blue) !important;
+}
+.text-dark-blue {
+    color: var(--color-dark-blue) !important;
+}
+
+/* Red */
+.text-light-red {
+    color: var(--color-light-red) !important;
+}
+.text-red {
+    color: var(--color-red) !important;
+}
+.text-dark-red {
+    color: var(--color-dark-red) !important;
+}
+
+/* Green */
+.text-light-green {
+    color: var(--color-light-green) !important;
+}
+.text-green {
+    color: var(--color-green) !important;
+}
+.text-dark-green {
+    color: var(--color-dark-green) !important;
+}
+
+/* Yellow */
+.text-light-yellow {
+    color: var(--color-light-yellow) !important;
+}
+.text-yellow {
+    color: var(--color-yellow) !important;
+}
+.text-dark-yellow {
+    color: var(--color-dark-yellow) !important;
+}
+
+/* Purple */
+.text-light-purple {
+    color: var(--color-light-purple) !important;
+}
+.text-purple {
+    color: var(--color-purple) !important;
+}
+.text-dark-purple {
+    color: var(--color-dark-purple) !important;
+}
+
+/* Pink */
+.text-light-pink {
+    color: var(--color-light-pink) !important;
+}
+.text-pink {
+    color: var(--color-pink) !important;
+}
+.text-dark-pink {
+    color: var(--color-dark-pink) !important;
+}
+
+/* Indigo */
+.text-light-indigo {
+    color: var(--color-light-indigo) !important;
+}
+.text-indigo {
+    color: var(--color-indigo) !important;
+}
+.text-dark-indigo {
+    color: var(--color-dark-indigo) !important;
+}
+
+/* Teal */
+.text-light-teal {
+    color: var(--color-light-teal) !important;
+}
+.text-teal {
+    color: var(--color-teal) !important;
+}
+.text-dark-teal {
+    color: var(--color-dark-teal) !important;
+}
+
+/* Semantic text colors */
+.text-primary {
+    color: var(--color-primary) !important;
+}
+.text-primary-light {
+    color: var(--color-primary-light) !important;
+}
+.text-primary-dark {
+    color: var(--color-primary-dark) !important;
+}
+.text-danger {
+    color: var(--color-danger) !important;
+}
+.text-success {
+    color: var(--color-success) !important;
+}
+.text-warning {
+    color: var(--color-warning) !important;
+}
+.text-info {
+    color: var(--color-info) !important;
+}
+
+/* UI text colors */
+.text-base {
+    color: var(--color-text-base) !important;
+}
+.text-muted {
+    color: var(--color-text-muted) !important;
+}
+.text-inverted {
+    color: var(--color-text-inverted) !important;
+}
+
+/* Link colors */
+.text-link {
+    color: var(--color-link) !important;
+}
+.text-link-hover {
+    color: var(--color-link-hover) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*                              ГРАНИЦЫ (border-color)                          */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* Gray scale */
+.border-gray-50 {
+    border-color: var(--color-gray-50) !important;
+}
+.border-gray-100 {
+    border-color: var(--color-gray-100) !important;
+}
+.border-gray-200 {
+    border-color: var(--color-gray-200) !important;
+}
+.border-gray-300 {
+    border-color: var(--color-gray-300) !important;
+}
+.border-gray-400 {
+    border-color: var(--color-gray-400) !important;
+}
+.border-gray-500 {
+    border-color: var(--color-gray-500) !important;
+}
+.border-gray-600 {
+    border-color: var(--color-gray-600) !important;
+}
+.border-gray-700 {
+    border-color: var(--color-gray-700) !important;
+}
+.border-gray-800 {
+    border-color: var(--color-gray-800) !important;
+}
+.border-gray-900 {
+    border-color: var(--color-gray-900) !important;
+}
+
+/* Colors */
+.border-blue {
+    border-color: var(--color-blue) !important;
+}
+.border-red {
+    border-color: var(--color-red) !important;
+}
+.border-green {
+    border-color: var(--color-green) !important;
+}
+.border-yellow {
+    border-color: var(--color-yellow) !important;
+}
+.border-purple {
+    border-color: var(--color-purple) !important;
+}
+.border-pink {
+    border-color: var(--color-pink) !important;
+}
+.border-indigo {
+    border-color: var(--color-indigo) !important;
+}
+.border-teal {
+    border-color: var(--color-teal) !important;
+}
+
+/* Semantic borders */
+.border-primary {
+    border-color: var(--color-primary) !important;
+}
+.border-danger {
+    border-color: var(--color-danger) !important;
+}
+.border-success {
+    border-color: var(--color-success) !important;
+}
+.border-warning {
+    border-color: var(--color-warning) !important;
+}
+.border-info {
+    border-color: var(--color-info) !important;
+}
+
+/* UI borders */
+.border-default {
+    border-color: var(--color-border) !important;
+}
+.border-light {
+    border-color: var(--color-border-light) !important;
+}
+.border-focus {
+    border-color: var(--color-border-focus) !important;
+}
+
+/* Border width utilities (дополнительно) */
+.border-0 {
+    border-width: 0 !important;
+}
+.border-1 {
+    border-width: 1px !important;
+}
+.border-2 {
+    border-width: 2px !important;
+}
+.border-4 {
+    border-width: 4px !important;
+}
+
+/* Border style */
+.border-solid {
+    border-style: solid !important;
+}
+.border-dashed {
+    border-style: dashed !important;
+}
+.border-dotted {
+    border-style: dotted !important;
+}
+.border-none {
+    border-style: none !important;
+}

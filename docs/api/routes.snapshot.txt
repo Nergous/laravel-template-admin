@@ -6,6 +6,7 @@
   GET|HEAD        admin/activity-log/export .... admin.activity-log.export › Admin\System\ActivityLogController@export
   GET|HEAD        admin/backups ............................ admin.backups.index › Admin\System\BackupController@index
   POST            admin/backups ............................ admin.backups.store › Admin\System\BackupController@store
+  GET|HEAD        admin/backups/media ...................... admin.backups.media › Admin\System\BackupController@media
   GET|HEAD        admin/backups/{file} ............... admin.backups.download › Admin\System\BackupController@download
   DELETE          admin/backups/{file} ................. admin.backups.destroy › Admin\System\BackupController@destroy
   GET|HEAD        admin/login ..................................... login › Auth\AuthenticatedSessionController@create
@@ -33,11 +34,6 @@
   PUT             admin/profile/password ........... admin.profile.password › Admin\Account\ProfileController@password
   POST            admin/profile/sessions/logout-others admin.profile.sessions.logout-others › Admin\Account\ProfileCo…
   DELETE          admin/profile/sessions/{key} admin.profile.sessions.destroy › Admin\Account\ProfileController@destr…
-  GET|HEAD        admin/queue ................................. admin.queue.index › Admin\System\QueueController@index
-  DELETE          admin/queue/failed .......................... admin.queue.flush › Admin\System\QueueController@flush
-  POST            admin/queue/failed/retry-all ......... admin.queue.retry-all › Admin\System\QueueController@retryAll
-  DELETE          admin/queue/failed/{uuid} ............... admin.queue.destroy › Admin\System\QueueController@destroy
-  POST            admin/queue/failed/{uuid}/retry ............. admin.queue.retry › Admin\System\QueueController@retry
   GET|HEAD        admin/roles .................................. admin.roles.index › Admin\Access\RoleController@index
   POST            admin/roles .................................. admin.roles.store › Admin\Access\RoleController@store
   GET|HEAD        admin/roles/create ......................... admin.roles.create › Admin\Access\RoleController@create
@@ -70,5 +66,5 @@
   PUT             storage/{path} storage.local.upload › vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem…
   GET|HEAD        up ..... vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php:219
 
-                                                                                                   Showing [70] routes
+                                                                                                   Showing [66] routes
 

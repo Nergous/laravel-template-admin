@@ -6,7 +6,7 @@ use App\Enums\Concerns\HasLabel;
 
 /**
  * Admin accent color preset. Values match the design-token set keys in
- * resources/js/admin/accents.css.
+ * resources/css/admin/tokens/_accents.css.
  */
 enum AccentPreset: string
 {

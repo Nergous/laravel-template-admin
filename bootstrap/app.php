@@ -27,15 +27,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Security headers (X-Frame-Options, nosniff, HSTS, CSP with nonce) on all web responses.
-        // HandleInertiaRequests is attached to the /admin route group only (routes/web.php):
-        // a public site added later needs none of the admin shared props.
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);
 
         // The guest-only login page sends a signed-in user to the admin panel.
         // Laravel's default target is "/" (no "dashboard"/"home" route exists):
-        // when the idle timer sends an Inertia visit to /admin/login while the
+        // when an old login tab is reloaded while the
         // session is still alive, it would otherwise bounce through the "/" redirect.
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
 

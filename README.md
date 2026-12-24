@@ -1,13 +1,13 @@
 # Laravel Admin Template
 
-An admin-panel template built on **Laravel 12** + **Inertia 3** + **Vue 3.5** (SPA) with the **nergous-ui-vue** design system:
+An admin-panel template built on **Laravel 12**: server-rendered **Blade** pages with plain ES modules and plain CSS, bundled by **Vite**:
 
-- SPA on Inertia + Vue with the **nergous-ui-vue** design system (light/dark theme, nine accent colors, command palette);
+- server-rendered admin with its own Blade components (light/dark theme, nine accent colors, global search, hotkeys), no SPA framework;
 - **RBAC** via [spatie/laravel-permission](https://spatie.be/docs/laravel-permission) — roles, permissions, a granular access matrix, record-level policies and protection against privilege escalation;
 - Dedicated user and role pages for viewing, creating, and editing records, with shareable detail URLs; a user trash with permanent deletion;
 - A media library with uploads (synchronous by default, queued with the `database` queue), WebP/AVIF conversion, folders, cropping, a focal point and a reusable picker that can upload;
 - An activity log (`activity_log`, the `ActivityOccurred` event + the `LogsActivity` model concern) with a JSON diff of changes and CSV/XLSX export;
-- Application settings (typed key/value), database backups, a job queue page and a dashboard with a "needs attention" card.
+- Application settings (typed key/value), database backups with a ZIP download of the media files, and a dashboard with a "needs attention" card.
 
 Use it as a starting point for new projects: clone → remove the demo seeders → add your own entities (see ["How to add your own entity"](#how-to-add-your-own-entity)).
 
@@ -56,9 +56,10 @@ enabled and protected from editing.
 ## Stack
 
 - **PHP** ^8.4 · **Laravel** ^12
-- **Inertia** ^3 (`inertiajs/inertia-laravel`) · **Vue** ^3.5 + **TypeScript** — SPA (a single Blade template, everything else in Vue)
-- **Vite** 8 · **nergous-ui-vue** 1.2.0 from npm, a Vue component library with no runtime dependencies beyond Vue
-- **spatie/laravel-permission** ^8 (RBAC)
+- **Blade** — server-rendered pages and components (`resources/views/admin`, `resources/views/components/admin`)
+- **JavaScript** — plain ES modules in `resources/js/admin`; **CSS** — plain CSS in `resources/css/admin` (no Sass/SCSS)
+- **Vite** 8 · npm runtime dependencies: `feather-icons`, `quill` 2, `cropperjs` 1 — bundled, nothing is loaded from a CDN
+- **spatie/laravel-permission** ^8 (RBAC) · **maennchen/zipstream-php** ^3 (the media archive)
 - **SQLite** by default (compatible with MySQL/MariaDB/PostgreSQL)
 - Queues: `QUEUE_CONNECTION=sync` by default — jobs (media processing, manual backups) run inside the request, no worker needed; the `database` driver is supported when you want them in the background
 
@@ -71,7 +72,8 @@ baked into the image. For running locally without Docker:
 
 - **PHP** 8.4+ with the `pdo_sqlite` (the default database), `gd` with WebP support
   (media optimization; without it originals are stored without thumbnails — `ImageOptimizer`
-  silently falls back), `exif` (JPEG orientation), `mbstring`, and `intl` extensions.
+  silently falls back), `exif` (JPEG orientation), `mbstring`, `zlib` (the media ZIP;
+  `maennchen/zipstream-php` also needs 64-bit PHP), and `intl` extensions.
 - **Composer** 2.
 - **Node.js** ≥ 20.19 or ≥ 22.12 (required by Vite 8) + npm.
 - For backups of MySQL/MariaDB or PostgreSQL: the database client tools
@@ -117,7 +119,7 @@ After `--seed`, the following will be available:
 | `composer test`      | Runs PHPUnit (`tests/Feature` and `tests/Unit`) on SQLite in memory; the tests use their own config cache file, so the working one is left alone                              |
 | `composer doc:routes`| Regenerates [docs/api/routes.snapshot.txt](docs/api/routes.snapshot.txt) (`php artisan route:list`)                                                                            |
 
-The frontend is built with Vite: `npm run dev` — a dev server with HMR, `npm run typecheck` — strict TypeScript/Vue check, `npm run build` — a production build. `npm run test:js` runs the frontend logic tests (`node --test`), `npm run test:e2e` runs the Playwright and axe browser tests against a fresh SQLite file of their own (build first; `npx playwright install chromium` once). See [docs/frontend.md](docs/frontend.md).
+The frontend is built with Vite: `npm run dev` — a dev server with HMR, `npm run build` — a production build. `npm run format` / `npm run format:check` run Prettier over the scripts, `npm run test:e2e` runs the Playwright and axe browser tests against a fresh SQLite file and storage folder of their own (build first; `npx playwright install chromium` once). See [docs/frontend.md](docs/frontend.md).
 
 ### Creating an administrator
 
@@ -249,10 +251,9 @@ docker compose down -v                           # tear down along with data
 | Activity log     | `/admin/activity-log` | `activity-log.view` |
 | Settings         | `/admin/settings`     | `settings.view`     |
 | Backups          | `/admin/backups`      | `backups.view`      |
-| Job queue        | `/admin/queue`        | `queue.view`        |
 | My profile       | `/admin/profile`      | (auth only)         |
 
-> The "Permission" column is access to the section (viewing). Actions are gated **granularly** by `permission:` route middleware: create/edit — `*.create`/`*.edit`, delete — `*.delete`, re-checked in the FormRequest. Record-level rules (a user or role above the actor) come from the policies `UserPolicy`/`RolePolicy` via `can:` middleware and answer 403. For media: upload — `media.upload`, rename, crop and folders — `media.edit`, delete — `media.delete`. Settings: write — `settings.edit`. Users: CSV/XLSX export — `users.export`. Backups: download — `backups.download`. If you create a custom role with `*.view` but without `*.delete`, the server-side protection still kicks in (403), but you should also hide the delete buttons in the UI via `can('*.delete')` (see `resources/js/lib/can.ts`). The full route map is in [docs/api/permissions-matrix.md](docs/api/permissions-matrix.md).
+> The "Permission" column is access to the section (viewing). Actions are gated **granularly** by `permission:` route middleware: create/edit — `*.create`/`*.edit`, delete — `*.delete`, re-checked in the FormRequest. Record-level rules (a user or role above the actor) come from the policies `UserPolicy`/`RolePolicy` via `can:` middleware and answer 403. For media: upload — `media.upload`, rename, crop and folders — `media.edit`, delete — `media.delete`. Settings: write — `settings.edit`. Users: CSV/XLSX export — `users.export`. Backups: download of a dump and of the media ZIP — `backups.download`. If you create a custom role with `*.view` but without `*.delete`, the server-side protection still kicks in (403), but you should also hide the delete buttons in your Blade views with `@can('xxx.delete')`. The full route map is in [docs/api/permissions-matrix.md](docs/api/permissions-matrix.md).
 
 ### Base permissions
 
@@ -265,7 +266,6 @@ The `RolePermissionSeeder` seeder creates:
 - `activity-log.{view,delete}`
 - `settings.{view,edit}`
 - `backups.{view,download,create,delete}`
-- `queue.{view,manage}` (`manage` — retry and delete failed jobs)
 
 Permissions are defined in code only: `RolePermissionSeeder::PERMISSIONS` for a fresh
 install and migrations through `App\Support\Migrations\PermissionMigration`
@@ -318,21 +318,23 @@ sitemap starts empty: add a `SitemapSource` and tag it with `Sitemap::SOURCES` (
 > `meta_description`) in `SettingsSchema::FIELDS` are neutral placeholders; replace them
 > here or through the UI. The `/admin` dashboard is also a demo: its cards are tied to the
 > template's entities — rewrite it for your own domain (`DashboardController`,
-> `App\Services\System\Dashboard\*` + `pages/Dashboard.vue`).
+> `App\Services\System\Dashboard\*` + `resources/views/admin/dashboard.blade.php`).
 
 ### UI features
 
-- **Light/dark theme** via `useTheme` from nergous-ui-vue; the choice is stored in
-  `localStorage`, and an anti-flash script in `admin.blade.php` applies it before the CSS
-  loads. **Accent color** from the settings is set on `<html data-accent>` on the server.
-- **Sidebar** with the brand icon (the favicon from the settings) and an "Открыть сайт" link.
-- **Command palette and global search** via `Ctrl/Cmd+K` (`useHotkeys` from nergous-ui-vue,
-  layout-independent; new hotkeys are added through the same composable).
-- **Toasts** for flash messages (`success`/`error`/`warning`/`info`) via `useToast`/`NToaster`.
-- **Session expiry** — a minute before an idle session ends, a modal offers to stay signed
-  in; while the user is active the session is kept alive even on one page. Background polling
-  pauses when idle, and any request that hits an expired session (401/419) shows a toast and
-  leads back to the login page instead of failing silently.
+- **Light/dark theme** — the choice is stored in `localStorage`, and an inline script in
+  `resources/views/admin/layouts/head.blade.php` applies it before the CSS loads. **Accent
+  color** from the settings is set on `<html data-accent>` on the server.
+- **Sidebar** with the brand icon (the favicon from the settings), count badges and, below
+  1024 px, an off-canvas menu.
+- **Global search** via `Ctrl/Cmd+K` and **hotkeys** (`/` — search the list, `N` — create,
+  `Ctrl/Cmd+S` — save, `?` — the list of hotkeys), matched by the physical key, so they work
+  in any keyboard layout.
+- **Toasts** for flash messages (`success`/`error`/`warning`/`info`).
+- **Session expiry** — a minute before an idle session ends, a dialog offers to stay signed
+  in; while the user is active the session is kept alive even on one page. A script request
+  that hits an expired session (401/419) opens a "session expired" dialog instead of failing
+  silently.
 - **Accounts** — blocking (`is_active`) with an optional reason, last-login time, and a
   self-service profile with active sessions (`/admin/profile`). Changing the email asks for
   the current password; changing the password keeps "remember me" on the current device and
@@ -341,10 +343,11 @@ sitemap starts empty: add a `SitemapSource` and tag it with `Sitemap::SOURCES` (
   an optional reason (shown on the user page), CSV/XLSX export of the current selection, a
   column picker remembered in the browser, a password generator in the form and the user's
   recent activity on their page. Deleting moves to the trash; the "Удалить навсегда"
-  checkbox in the delete dialog deletes permanently. "Back to list" links on the user and
-  role pages return to the list with its filters and page.
-- **Activity log** — filters by action, object type, user and dates (date pickers in the
-  display timezone), CSV/XLSX export with a column choice, links to the affected records
+  checkbox in the delete dialog deletes permanently. After an action in a list the user
+  returns to the same filters and page.
+- **Activity log** — filters by action, object type, user and dates (days of the display
+  timezone, with "today / 7 days / 30 days" shortcuts), CSV/XLSX export with a column
+  choice, links to the affected records
   (only where the viewer may open them), a per-record history (`subject_type` +
   `subject_id`); logins (with IP, browser and the reason of a failure), logouts, ended
   sessions, settings changes (with a diff) and permission matrix changes are recorded. The
@@ -357,17 +360,18 @@ sitemap starts empty: add a `SitemapSource` and tag it with `Sitemap::SOURCES` (
   view in cropped previews, skipping duplicate uploads (same content), a "used / unused"
   filter, renaming and clearing folders, dragging files onto a folder, and responsive copies
   served through `srcset` (WebP, or AVIF with `MEDIA_IMAGE_FORMAT=avif` when GD supports
-  it). `MediaPicker` (with `MediaField`) picks files on other forms and can upload new ones
-  for holders of `media.upload`; `HtmlEditor` is a rich-text field with a raw HTML mode.
+  it). `<x-admin.forms.media>` picks files on other forms (the picker can upload new ones
+  for holders of `media.upload`); `<x-admin.forms.editor>` is a Quill rich-text field with a
+  raw HTML mode.
 - **Backups** — list, download, delete and on-demand creation of `app:db-backup` dumps
-  (with a pending state and the last failure shown on the page); see [Backups](#backups).
-- **Job queue** — pending jobs, the oldest waiting job and failed jobs with retry/delete.
+  (with a pending state and the last failure shown on the page) and all media files as one
+  ZIP; see [Backups](#backups).
 - **Dashboard** — users and blocked users, sign-ins and failed sign-ins over 24 hours,
   media library size and images without alt text, recent activity and a "Требует внимания"
-  card (failed jobs, a stalled queue, a missing backup or one older than 48 hours), each
-  shown only with the matching permission.
-- **Accessibility**: focus trap and scroll lock in overlays (modals/drawers/palette),
-  Escape to close, ARIA markup, and `prefers-reduced-motion` support.
+  card (a missing backup or one older than 48 hours), each shown only with the matching
+  permission.
+- **Accessibility**: a skip link, a focus trap in dialogs and in the mobile menu, Escape to
+  close overlays, ARIA markup; the main pages are checked with axe in the browser tests.
 - **Bulk operations** in tables (users, the user trash, media) for the picked rows or every
   row matching the filters, with server-side sorting/filtering.
 
@@ -405,6 +409,12 @@ the UI button) dumps are rotated separately: `BACKUP_KEEP` (7) and `BACKUP_KEEP_
   `backups.download` permission; protect `BACKUP_PATH` and the offsite disk accordingly.
 - **Offsite copy** — set `BACKUP_DISK` (a filesystem disk) and `BACKUP_DISK_PATH`; every dump
   is uploaded there with the same rotation. Deleting a dump in the UI removes only the local file.
+- **Media files are not in the dumps.** The backups page offers "Скачать медиа (ZIP)"
+  (`GET /admin/backups/media`, `backups.download`): every file under `media/` on the media
+  disk — originals, thumbnails and size variants — streamed while the archive is built, so it
+  needs no temporary disk space and works with remote disks. Unpacked into the root of the
+  media disk, it restores the paths the database refers to. Each download is logged
+  (`media_exported`).
 
 ---
 
@@ -457,15 +467,16 @@ steps.
    with `App\Support\Selection::each()`. A record still referenced elsewhere throws
    `App\Exceptions\ReferenceInUseException` (shown as a flash error). References:
    `RoleService`, `UserService` (unit-tested in `tests/Unit/Services/`).
-5. **API Resource** `App\Http\Resources\<Section>\XxxResource` — the only shape the
-   frontend sees, with snake_case keys and `can_*` flags for buttons (reference:
-   `RoleResource`). Describe it in `resources/js/admin/types.ts`.
+5. **API Resource (JSON only)** `App\Http\Resources\<Section>\XxxResource` — Blade views
+   take the models and paginators directly and check abilities with `@can` /
+   `$user->can('update', $xxx)`. Add a Resource, with snake_case keys, when a script reads
+   the record as JSON (reference: `Media\MediaResource`).
 6. **Policy** `App\Policies\XxxPolicy` — only when some records are off-limits to some
    holders of the permission (reference: `RolePolicy`). It is auto-discovered by name; the
    superadmin passes it through `Gate::before`.
 7. **Controller** `App\Http\Controllers\Admin\<Section>\XxxController` — thin: takes the
-   FormRequest, calls the service, wraps records in the Resource and returns
-   `Inertia::render('Xxx/Index', [...])` or a redirect (`redirectToList()`,
+   FormRequest, calls the service and returns `view('admin.xxx.index', [...])` (with
+   `...$request->sortProps()` for sortable lists) or a redirect (`redirectToList()`,
    `redirectPastLastPage()`). Reference: `Admin\Access\RoleController`.
 8. **Routes** in `routes/web.php`, inside the authenticated `/admin` group:
 
@@ -484,17 +495,18 @@ steps.
 
    Drop the `can:` parts without a policy. Then run `composer doc:routes`. See
    [the permission matrix](docs/api/permissions-matrix.md) for the complete route rules.
-9. **Inertia page + sidebar** — Vue components under `resources/js/admin/pages/Xxx/`
-   (`Index.vue`, `FormPage.vue`, `Show.vue`); import design-system elements from
-   `nergous-ui-vue`. `AdminLayout` is persistent, so the page sets its title and breadcrumbs
-   with `usePageHeader()`. List pages combine library pieces (`NToolbar`, `NMultiSelect`,
-   `NFilterChips`, `NDataTable stacked`, `NConfirmDialog`, `TrashConfirmDialog` for records
-   with a trash, `NActionBar` for forms) with local helpers (`useIndexFilters`,
-   `useBulkSelection`, `AdminPagination`, `can`, `format`); URLs are plain strings (no
-   Ziggy). Add the sidebar item to `buildNavSections()` in
-   `resources/js/admin/layouts/partials/nav.ts` (`perm` gates visibility); a badge count goes
-   into `App\Services\System\SidebarCounts::SECTIONS`. Details in
-   [docs/frontend.md](docs/frontend.md).
+9. **Views + sidebar** — Blade templates in `resources/views/admin/xxx/` (usually
+   `index`, `form`, `show`) that `@extends('admin.layouts.app')` and are built from the
+   components in `resources/views/components/admin/**`: `<x-admin.ui.page-header>`,
+   `<x-admin.filters.filters>`, `<x-admin.table.table>`, `<x-admin.ui.bulk-bar>` for bulk
+   actions, `<x-admin.forms.*>` for forms (`data-main-form` turns on the unsaved-changes
+   guard), modals in `@push('modals')`. Behaviour comes from `data-*` attributes handled by
+   `resources/js/admin/modules` — no inline handlers (CSP). Script a page only when those
+   attributes are not enough: add `resources/js/admin/pages/xxx.js` and register it in the
+   `widgets` list of `resources/js/admin/admin.js`. Add the sidebar item to
+   `App\Support\Navigation::SECTIONS` (`permission` gates visibility); a badge count is the
+   item's `count` key plus a row in `App\Services\System\SidebarCounts::SECTIONS`. Details
+   in [docs/frontend.md](docs/frontend.md).
 10. **Media references** — if the entity stores media files, register its columns in
     `App\Services\Media\MediaReferenceRegistry`: `FOREIGN_KEYS` for `media.id` columns,
     `TEXT_FIELDS` for HTML/URL columns (with `model`, so `MediaTextObserver` is attached
@@ -549,7 +561,7 @@ Local `npm run dev` (Vite HMR) loads the client and socket from a third-party or
 
 ### How the nonce relates to inline scripts
 
-`SecurityHeaders` calls `Vite::useCspNonce()` before the view renders — Laravel injects the nonce into the `@vite` and `@inertiaHead` tags itself. The root template `resources/views/admin.blade.php` contains a single inline `<script>` (the theme anti-flash, run before the CSS loads) — it is given a nonce manually via `{{ \Illuminate\Support\Facades\Vite::cspNonce() }}`. **Any new inline `<script>` without a `nonce` will not execute in production** — either add a `nonce` attribute to it, or move the code into JS/Vue (all the interface logic lives in Vue anyway).
+`SecurityHeaders` calls `Vite::useCspNonce()` before the view renders — Laravel injects the nonce into the `@vite` tags itself. The admin layouts contain a single inline `<script>` (the theme anti-flash in `resources/views/admin/layouts/head.blade.php`, run before the CSS loads) — it is given a nonce manually via `{{ \Illuminate\Support\Facades\Vite::cspNonce() }}`. **Any new inline `<script>` without a `nonce` will not execute in production**, and inline event handlers (`onclick="…"`, `onsubmit="…"`) never do: use the `data-*` attributes of the admin modules (`data-action`, `data-confirm`, …) or add a module in `resources/js/admin`.
 
 ### How to customize
 
@@ -601,9 +613,9 @@ laravel-template-admin/
 │   │   ├── Controllers/Admin/   # Access/, Account/, Content/Media/, System/, DashboardController, SearchController
 │   │   ├── Controllers/Auth/    # AuthenticatedSessionController
 │   │   ├── Controllers/Site/    # RobotsController, SitemapController
-│   │   ├── Middleware/          # HandleInertiaRequests (shared props), SecurityHeaders, ApplyRuntimeSettings, EnsureAccountIsActive
+│   │   ├── Middleware/          # SecurityHeaders, ApplyRuntimeSettings, EnsureAccountIsActive
 │   │   ├── Requests/            # Access/, Account/, Auth/, Content/Media/, System/, Concerns/ (SortsList, PaginatesList, ChoosesExport), SelectionRequest
-│   │   ├── Resources/           # Access/, Account/, Media/, System/ — snake_case JSON for the frontend
+│   │   ├── Resources/           # Account/, Media/, System/ — snake_case arrays for JSON and views
 │   │   └── Responses/           # TableDownload (streamed CSV/XLSX)
 │   ├── Jobs/                    # UploadMedia, CreateBackup
 │   ├── Models/                  # User, Role, Media, MediaFolder, ActivityLog, Setting (+ Concerns/: HasSearch, LogsActivity, TracksAuthor)
@@ -612,9 +624,9 @@ laravel-template-admin/
 │   ├── Providers/               # AppServiceProvider, SiteServiceProvider
 │   ├── Rules/                   # AssignableRole, GrantablePermission, FilterList, SafeUrl, …
 │   ├── Services/                # Access/, Auth/, Media/, Site/, System/ (Backup/, Dashboard/)
-│   ├── Support/                 # Selection, Export/, Html/, Media/, Migrations/PermissionMigration, Settings/
-│   └── View/Composers/          # SeoMetaComposer
-├── config/{activity,backup,media,rbac,permission,inertia,trustedproxy}.php
+│   ├── Support/                 # Navigation (sidebar), FileSize, Selection, Export/, Html/, Media/, Migrations/PermissionMigration, Settings/
+│   └── View/Composers/          # AdminLayoutComposer, SeoMetaComposer
+├── config/{activity,backup,media,rbac,permission,trustedproxy}.php
 ├── database/
 │   ├── factories/
 │   ├── migrations/              # users, media, activity_log, settings, permission_tables, …
@@ -623,14 +635,13 @@ laravel-template-admin/
 ├── docs/                        # API reference, deployment, frontend
 ├── lang/ru/                     # activity, auth, enums, permissions, validation
 ├── resources/
-│   ├── js/
-│   │   ├── admin/               # Inertia app: app.ts, pages/, layouts/, components/, composables/, types.ts
-│   │   └── lib/                 # api.ts, csrf.ts, can.ts, format.ts, filterList.ts, listUrl.ts, media.ts, swatch.ts
-│   └── views/                   # admin.blade.php (Inertia root), public.blade.php (public layout), site/seo/ (robots, sitemap)
+│   ├── css/admin/               # plain CSS: admin.css imports tokens/, utilities/, layouts/, components/, pages/
+│   ├── js/admin/                # ES modules: admin.js, auth.js (login), lib/, modules/, widgets/, pages/
+│   └── views/                   # admin/ (layouts and pages), components/admin/, vendor/pagination/, public.blade.php, site/seo/
 ├── routes/
 │   ├── web.php                  # admin panel, robots.txt, sitemap.xml
 │   └── console.php              # scheduled tasks: log pruning, backups, orphan media cleanup
-└── tests/                       # Feature/, Unit/, js/, e2e/
+└── tests/                       # Feature/, Unit/, e2e/
 ```
 
 ---
@@ -641,8 +652,8 @@ laravel-template-admin/
   error catalog, response conventions, a `route:list` snapshot) — in **[docs/](docs/README.md)**.
 - **Production deployment** (server, nginx, `.env`, updates, backups and restore, monitoring) —
   in **[docs/deploy.md](docs/deploy.md)**.
-- **The frontend** (persistent layout, what comes from nergous-ui-vue, filters, selection,
-  session handling, accent color, tests) — in **[docs/frontend.md](docs/frontend.md)**.
+- **The frontend** (Blade layouts and components, JavaScript modules and their `data-*`
+  attributes, CSS, accent color, tests) — in **[docs/frontend.md](docs/frontend.md)**.
 
 **Health check.** The application serves `GET /up` (Laravel's health route,
 `bootstrap/app.php`, with the checks of `App\Listeners\DiagnoseHealth`): it returns 200 when

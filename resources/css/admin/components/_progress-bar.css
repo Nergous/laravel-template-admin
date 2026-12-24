@@ -1,0 +1,49 @@
+/* resources/css/admin/components/_progress-bar.css */
+
+/* ---------- ПРОГРЕСС-БАР ---------- */
+.progress-bar-track {
+    height: var(--progress-bar-height);
+    background: var(--progress-bar-bg);
+    border-radius: var(--progress-bar-radius);
+    overflow: hidden;
+    width: 100%;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--progress-bar-fill-bg);
+    border-radius: var(--progress-bar-radius);
+    transition: width var(--transition-slow);
+}
+
+/* Варианты прогресс-бара */
+.progress-bar-success .progress-bar-fill {
+    background: var(--color-success);
+}
+
+.progress-bar-danger .progress-bar-fill {
+    background: var(--color-danger);
+}
+
+.progress-bar-warning .progress-bar-fill {
+    background: var(--color-warning);
+}
+
+/* Прогресс с текстом */
+.progress-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.progress-bar-wrapper .progress-bar-track {
+    flex: 1;
+}
+
+.progress-bar-text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    min-width: 3rem;
+    text-align: right;
+}

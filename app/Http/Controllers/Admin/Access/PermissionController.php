@@ -5,23 +5,22 @@ namespace App\Http\Controllers\Admin\Access;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Access\BulkTogglePermissionsRequest;
 use App\Http\Requests\Access\TogglePermissionRequest;
-use App\Http\Resources\Access\PermissionMatrixRoleResource;
 use App\Models\Role;
 use App\Services\Access\PermissionCatalog;
 use App\Services\Access\PermissionService;
 use App\Services\Access\RbacGuard;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Permission management: the "role × permission" matrix. Permissions themselves
  * are defined in code (seeders and migrations): a permission that is never
  * checked has no effect, and renaming one that code checks would break access.
  *
- * The controller handles HTTP: it validates input, builds the matrix props and
- * redirects. Orchestration and invariants (privilege-escalation protection,
+ * The controller handles HTTP: it validates input, passes the matrix to the view
+ * and answers the toggle requests. Orchestration and invariants (privilege-escalation protection,
  * superadmin role protection, logging) live in App\Services\Access\PermissionService.
  *
  * The superadmin role's permissions (config('rbac.superadmin_role')) cannot be changed.
@@ -34,26 +33,18 @@ class PermissionController extends Controller
     ) {}
 
     /**
-     * The "role × permission" matrix.
-     *
-     * Returns: roles (columns, PermissionMatrixRoleResource), groups (rows grouped
-     * by resource), matrix (a role_id → [permission names] map).
+     * The "role × permission" matrix: roles are columns, permission groups are
+     * rows. The superadmin column is locked.
      */
-    public function index(Request $request, PermissionCatalog $catalog): Response
+    public function index(PermissionCatalog $catalog): View
     {
         $roles = Role::with('permissions:id,name')->orderBy('name')->get();
 
-        return Inertia::render('Permissions/Index', [
-            'roles' => $roles->map(fn (Role $role) => (new PermissionMatrixRoleResource(
-                $role,
-                locked: $this->rbac->isSuperadminRole($role),
-            ))->resolve($request))->values(),
+        return view('admin.permissions.index', [
+            'roles' => $roles,
+            'lockedIds' => $roles->filter(fn (Role $role) => $this->rbac->isSuperadminRole($role))->modelKeys(),
             'superadminRole' => $this->rbac->superadminRole(),
             'groups' => $catalog->matrixGroups(),
-            'matrix' => $roles->mapWithKeys(fn (Role $role) => [
-                $role->id => $role->permissions->pluck('name')->all(),
-            ]),
-            'filters' => $request->only('search'),
         ]);
     }
 
@@ -61,7 +52,7 @@ class PermissionController extends Controller
      * Toggles one matrix cell: grant or revoke a permission for a role.
      * Privilege-escalation protection and logging live in the service.
      */
-    public function toggle(TogglePermissionRequest $request): RedirectResponse
+    public function toggle(TogglePermissionRequest $request): JsonResponse|RedirectResponse
     {
         $this->permissions->toggle(
             $request->role(),
@@ -70,14 +61,14 @@ class PermissionController extends Controller
             $request->user(),
         );
 
-        return back()->with('success', 'Матрица доступа обновлена');
+        return $this->saved($request, 'Матрица доступа обновлена');
     }
 
     /**
      * Bulk toggle: a whole row (one permission for several roles) or a group
      * column (several permissions for one role). The rules live in the service.
      */
-    public function toggleMany(BulkTogglePermissionsRequest $request): RedirectResponse
+    public function toggleMany(BulkTogglePermissionsRequest $request): JsonResponse|RedirectResponse
     {
         $changed = $this->permissions->toggleMany(
             $request->validated('role_ids'),
@@ -86,6 +77,14 @@ class PermissionController extends Controller
             $request->user(),
         );
 
-        return back()->with('success', "Матрица доступа обновлена. Изменено ролей: {$changed}");
+        return $this->saved($request, "Матрица доступа обновлена. Изменено ролей: {$changed}");
+    }
+
+    /** The matrix page saves cells with fetch; a plain form submit goes back. */
+    private function saved(Request $request, string $message): JsonResponse|RedirectResponse
+    {
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('success', $message);
     }
 }

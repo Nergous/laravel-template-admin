@@ -1,0 +1,52 @@
+/* resources/css/admin/components/_bulk-bar.css */
+
+/* ---------- BULK-ПАНЕЛЬ (массовые действия) ----------
+   Базовые стили лежат в .floating-action-bar. Здесь только специфика:
+   панель скрыта по умолчанию и выезжает по классу .show.
+   visibility: спрятанные кнопки не ловят Tab и не выглядывают из-под края,
+   если панель переносится в несколько строк. Прячем после окончания выезда.
+*/
+.bulk-bar {
+    bottom: -5rem;
+    visibility: hidden;
+    transition:
+        bottom 0.25s ease,
+        visibility 0s linear 0.25s;
+}
+
+.bulk-bar.show {
+    bottom: var(--bulk-bar-bottom);
+    visibility: visible;
+    transition:
+        bottom 0.25s ease,
+        visibility 0s;
+}
+
+.bulk-bar-count {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--color-text-base);
+}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width: 39.9375rem) {
+    /* 640px */
+    .bulk-bar {
+        bottom: -6rem;
+    }
+
+    .bulk-bar.show {
+        bottom: 0;
+    }
+
+    .bulk-bar-count {
+        width: 100%;
+        text-align: center;
+        font-size: var(--text-sm);
+    }
+
+    /* Чтобы последняя карточка не скрывалась за bulk-bar'ом */
+    body.bulk-active .content {
+        padding-bottom: 7rem;
+    }
+}

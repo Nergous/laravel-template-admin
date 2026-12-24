@@ -7,10 +7,7 @@ use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
-use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -19,37 +16,34 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_renders_inertia_page(): void
+    public function test_dashboard_renders_page(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get('/admin')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Dashboard')
-                ->has('stats')
-                ->missing('roleDistribution')
-                ->missing('content')
-                ->has('recentActivity')
-                ->missing('system')
-            );
+            ->assertOk()
+            ->assertViewIs('admin.dashboard')
+            ->assertViewHas('stats')
+            ->assertViewHas('recentActivity')
+            ->assertViewMissing('roleDistribution')
+            ->assertViewMissing('content')
+            ->assertViewMissing('system');
     }
 
     public function test_stats_are_gated_by_section_permissions(): void
     {
         $this->actingAsUserWith([]);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->where('stats', [])
-        );
+        $this->assertSame([], $this->get('/admin')->assertOk()->viewData('stats'));
 
         $this->actingAsUserWith(['media.view']);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->has('stats.media')
-            ->missing('stats.users')
-            ->missing('stats.logins')
-        );
+        $response = $this->get('/admin')->assertSee('Медиафайлы')->assertDontSee('Входы за 24 ч');
+        $stats = $response->viewData('stats');
+        $this->assertArrayHasKey('media', $stats);
+        $this->assertArrayNotHasKey('users', $stats);
+        $this->assertArrayNotHasKey('logins', $stats);
     }
 
     public function test_dashboard_hides_recent_activity_without_permission(): void
@@ -64,9 +58,8 @@ class DashboardTest extends TestCase
             'created_at' => now(),
         ]);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->has('recentActivity', 0)
-        );
+        $response = $this->get('/admin')->assertOk()->assertDontSee('Аудируемый');
+        $this->assertCount(0, $response->viewData('recentActivity'));
     }
 
     public function test_dashboard_shows_recent_activity_with_permission(): void
@@ -82,9 +75,8 @@ class DashboardTest extends TestCase
             'created_at' => now(),
         ]);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->has('recentActivity', 1)
-        );
+        $response = $this->get('/admin')->assertOk()->assertSee('Аудируемый');
+        $this->assertCount(1, $response->viewData('recentActivity'));
     }
 
     public function test_sidebar_counts_are_shared_and_cached(): void
@@ -93,14 +85,12 @@ class DashboardTest extends TestCase
         User::factory()->count(2)->create();
         Media::create(['filename' => 'media/x.webp']);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->has('counts', fn (Assert $c) => $c
-                ->where('users', User::count())
-                ->where('roles', Role::count())
-                ->where('permissions', Permission::count())
-                ->where('media', Media::count())
-            )
-        );
+        $badges = $this->sidebarBadges($this->get('/admin')->assertOk());
+
+        $this->assertSame((string) User::count(), $badges['Пользователи']);
+        $this->assertSame((string) Role::count(), $badges['Роли']);
+        $this->assertSame((string) Permission::count(), $badges['Разрешения']);
+        $this->assertSame((string) Media::count(), $badges['Медиатека']);
 
         $this->assertTrue(Cache::has('admin.sidebar-counts.v3'));
     }
@@ -114,38 +104,39 @@ class DashboardTest extends TestCase
         ActivityLog::create(['action' => 'login', 'created_at' => now()->subDays(2)]);
         ActivityLog::create(['action' => 'login_failed', 'created_at' => now()->subHour()]);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->where('stats.users.sub', '1 заблокировано')
-            ->where('stats.logins.value', 1)
-            ->where('stats.logins.sub', '1 неудачных за 24 ч')
-            ->where('stats.logins.spark', [0, 0, 0, 0, 1, 0, 1])
-        );
+        $response = $this->get('/admin')
+            ->assertSee('1 заблокировано')
+            ->assertSee('1 неудачных за 24 ч')
+            ->assertSee('Входы за 7 дней: 0, 0, 0, 0, 1, 0, 1');
+        $stats = $response->viewData('stats');
+
+        $this->assertSame('1 заблокировано', $stats['users']['sub']);
+        $this->assertSame(1, $stats['logins']['value']);
+        $this->assertSame('1 неудачных за 24 ч', $stats['logins']['sub']);
+        $this->assertSame([0, 0, 0, 0, 1, 0, 1], $stats['logins']['spark']);
     }
 
     public function test_attention_is_empty_without_permissions(): void
     {
+        config(['backup.path' => $this->emptyBackupDir()]);
         $this->actingAsUserWith([]);
-        $this->failedJob();
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->where('attention', [])
-        );
+        $response = $this->get('/admin')->assertDontSee('Требует внимания');
+        $this->assertSame([], $response->viewData('attention'));
     }
 
-    public function test_attention_lists_failed_jobs_and_missing_backup(): void
+    public function test_attention_lists_a_missing_backup(): void
     {
         config(['backup.path' => $this->emptyBackupDir()]);
-        $this->actingAsUserWith(['queue.view', 'backups.view']);
-        $this->failedJob();
+        $this->actingAsUserWith(['backups.view']);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->has('attention', 2)
-            ->where('attention.0.key', 'failed_jobs')
-            ->where('attention.0.value', '1')
-            ->where('attention.0.url', route('admin.queue.index', ['status' => 'failed']))
-            ->where('attention.1.key', 'backup')
-            ->where('attention.1.value', 'нет ни одной')
-        );
+        $response = $this->get('/admin')->assertSee('Требует внимания')->assertSee('нет ни одной');
+        $attention = $response->viewData('attention');
+
+        $this->assertCount(1, $attention);
+        $this->assertSame('backup', $attention[0]['key']);
+        $this->assertSame('нет ни одной', $attention[0]['value']);
+        $this->assertSame(route('admin.backups.index'), $attention[0]['url']);
     }
 
     public function test_attention_skips_a_fresh_backup(): void
@@ -155,9 +146,8 @@ class DashboardTest extends TestCase
         config(['backup.path' => $dir]);
         $this->actingAsUserWith(['backups.view']);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->where('attention', [])
-        );
+        $response = $this->get('/admin')->assertDontSee('Требует внимания');
+        $this->assertSame([], $response->viewData('attention'));
     }
 
     public function test_media_card_reports_images_without_alt(): void
@@ -166,21 +156,8 @@ class DashboardTest extends TestCase
         Media::create(['filename' => 'media/a.webp', 'type' => 'image', 'alt' => '']);
         Media::create(['filename' => 'media/b.webp', 'type' => 'image', 'alt' => 'Описание']);
 
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page
-            ->where('stats.media.no_alt', 1)
-        );
-    }
-
-    private function failedJob(): void
-    {
-        DB::table('failed_jobs')->insert([
-            'uuid' => (string) Str::uuid(),
-            'connection' => 'database',
-            'queue' => 'default',
-            'payload' => json_encode(['displayName' => 'App\\Jobs\\UploadMedia']),
-            'exception' => 'RuntimeException: boom',
-            'failed_at' => now(),
-        ]);
+        $response = $this->get('/admin')->assertSee(route('admin.media.index', ['usage' => 'no_alt']));
+        $this->assertSame(1, $response->viewData('stats')['media']['no_alt']);
     }
 
     private function emptyBackupDir(): string

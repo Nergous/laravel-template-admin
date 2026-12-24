@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Upload progress for the poll (PollResult in
- * resources/js/admin/composables/useMediaUpload.ts).
+ * Upload progress for the poll of resources/js/admin/lib/upload.js.
  *
  * @mixin UploadProgress
  */

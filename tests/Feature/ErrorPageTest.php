@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ErrorPageTest extends TestCase
@@ -11,19 +10,19 @@ class ErrorPageTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * When debug is off (as in production), an access denial in the SPA should
-     * return a styled Inertia Error page rather than the default Symfony screen.
+     * When debug is off (as in production), an access denial in the admin should
+     * return the styled admin error page rather than the default Symfony screen.
      */
-    public function test_forbidden_renders_inertia_error_page_when_debug_off(): void
+    public function test_forbidden_renders_admin_error_page_when_debug_off(): void
     {
         config(['app.debug' => false]);
         $this->actingAsUserWith([]); // no permissions → 403 on the section
 
         $this->get(route('admin.users.index'))
             ->assertStatus(403)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Error')
-                ->where('status', 403));
+            ->assertViewIs('admin.error')
+            ->assertViewHas('status', 403)
+            ->assertSee('Доступ запрещён');
     }
 
     /**

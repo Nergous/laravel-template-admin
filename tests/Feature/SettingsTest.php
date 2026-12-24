@@ -8,7 +8,6 @@ use App\Services\System\AccentColor;
 use App\Services\System\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SettingsTest extends TestCase
@@ -112,20 +111,23 @@ class SettingsTest extends TestCase
         $this->assertSame('After', app(Settings::class)->all()['general']['app_name']);
     }
 
-    public function test_saved_name_reaches_admin_inertia_props_and_session_lifetime(): void
+    public function test_saved_name_reaches_admin_pages_and_session_lifetime(): void
     {
         app(Settings::class)->setMany([
             'general' => ['app_name' => 'Из настроек'],
             'security' => ['session_lifetime' => 7],
         ]);
 
-        $this->get(route('login'))->assertOk();
+        $this->get(route('login'))->assertOk()->assertSee('Из настроек');
         $this->assertSame(7, config('session.lifetime'));
 
         $this->actingAsAdmin();
 
         $this->get(route('admin.dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('appName', 'Из настроек'));
+            ->assertOk()
+            ->assertSee('<title>Главная — Из настроек</title>', false)
+            ->assertSee('<span class="sidebar-brand-name">Из настроек</span>', false)
+            ->assertSee('<meta name="session-lifetime" content="7">', false);
     }
 
     public function test_favicon_rejects_non_url_value(): void
@@ -213,11 +215,12 @@ class SettingsTest extends TestCase
     {
         $this->actingAsAdmin();
 
-        $this->get(route('admin.settings.index'))
-            ->assertInertia(fn ($page) => $page
-                ->has('settings.general.app_name')
-                ->missing('settings.public')
-                ->missing('settings.archive'));
+        $settings = $this->get(route('admin.settings.index'))
+            ->assertViewIs('admin.settings.index')
+            ->viewData('settings');
+        $this->assertArrayHasKey('app_name', $settings['general']);
+        $this->assertArrayNotHasKey('public', $settings);
+        $this->assertArrayNotHasKey('archive', $settings);
 
         // An unknown group sent to the settings is dropped, not saved.
         $this->put(route('admin.settings.update'), [
@@ -245,12 +248,11 @@ class SettingsTest extends TestCase
     {
         $this->actingAsAdmin();
 
-        $this->get(route('admin.settings.index'))
-            ->assertSee('data-accent="blue"', false)
-            ->assertInertia(fn ($page) => $page
-                ->where('accent', 'blue')
-                ->where('settings.appearance.accent', 'blue')
-                ->has('accents', count(AccentPreset::cases())));
+        $page = $this->get(route('admin.settings.index'))
+            ->assertSee('<html lang="ru" data-accent="blue">', false);
+        $this->assertSame('blue', $page->viewData('settings')['appearance']['accent']);
+        $this->assertCount(count(AccentPreset::cases()), $page->viewData('accents'));
+        $this->assertSame(['blue'], $this->htmlValues($page, '//input[@name="settings[appearance][accent]"][@checked]/@value'));
 
         $this->from(route('admin.settings.index'))
             ->put(route('admin.settings.update'), [
@@ -260,8 +262,7 @@ class SettingsTest extends TestCase
 
         $this->assertSame(AccentPreset::Green, app(AccentColor::class)->current());
         $this->get(route('admin.dashboard'))
-            ->assertSee('data-accent="green"', false)
-            ->assertInertia(fn ($page) => $page->where('accent', 'green'));
+            ->assertSee('<html lang="ru" data-accent="green">', false);
     }
 
     public function test_accent_color_rejects_unknown_preset(): void
@@ -286,10 +287,11 @@ class SettingsTest extends TestCase
 
     public function test_every_accent_preset_has_light_and_dark_tokens(): void
     {
-        $css = (string) file_get_contents(resource_path('js/admin/accents.css'));
+        $css = (string) file_get_contents(resource_path('css/admin/tokens/_accents.css'));
 
         foreach (AccentPreset::values() as $key) {
-            $this->assertStringContainsString("[data-accent=\"{$key}\"] {", $css, "light tokens of {$key}");
+            // Anchored to the line start: the dark selectors end the same way.
+            $this->assertMatchesRegularExpression('/^\[data-accent="'.$key.'"\] \{/m', $css, "light tokens of {$key}");
             $this->assertStringContainsString("[data-theme=\"dark\"][data-accent=\"{$key}\"]", $css, "dark tokens of {$key}");
         }
     }

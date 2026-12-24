@@ -91,7 +91,7 @@ class GlobalSearch
                     'label' => $name,
                     'meta' => $media->type?->label() ?? MediaType::Other->label(),
                     'url' => $this->links->route('admin.media.index', ['search' => $name]),
-                    'icon' => 'asset',
+                    'icon' => $media->type === MediaType::Image ? 'image' : 'file',
                 ];
             });
     }

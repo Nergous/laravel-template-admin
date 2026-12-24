@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * config (security.session_lifetime → session.lifetime). Runs in the web group
  * before StartSession so the session already gets the configured lifetime.
  *
- * The app name is not copied into the config: HandleInertiaRequests and the
- * admin.blade template read it directly from App\Services\System\Settings.
+ * The app name is not copied into the config: AdminLayoutComposer reads it
+ * directly from App\Services\System\Settings.
  * The general.timezone setting is not applied here: it is only the display
  * time zone (App\Services\System\DisplayTime).
  */

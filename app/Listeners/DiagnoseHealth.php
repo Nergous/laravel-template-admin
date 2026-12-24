@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Services\System\QueueStats;
+use App\Services\System\QueueHealth;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,13 +18,13 @@ use RuntimeException;
  * container unhealthy and keep an optional queue worker that depends on it from starting.
  *
  * /up?full=1 also fails when, with the database queue, a job has waited
- * longer than QueueStats::STALLED_AFTER_MINUTES (the worker is stuck or not running) —
- * for external monitoring. The queue page in the admin panel shows the same delay.
+ * longer than QueueHealth::STALLED_AFTER_MINUTES (the worker is stuck or not running) —
+ * for external monitoring.
  */
 class DiagnoseHealth
 {
     public function __construct(
-        private readonly QueueStats $queue,
+        private readonly QueueHealth $queue,
         private readonly Request $request,
     ) {}
 
@@ -37,7 +37,7 @@ class DiagnoseHealth
         }
 
         if ($this->request->boolean('full') && $this->queue->isStalled()) {
-            throw new RuntimeException('Queue backlog: a job has waited more than '.QueueStats::STALLED_AFTER_MINUTES.' minutes');
+            throw new RuntimeException('Queue backlog: a job has waited more than '.QueueHealth::STALLED_AFTER_MINUTES.' minutes');
         }
     }
 }

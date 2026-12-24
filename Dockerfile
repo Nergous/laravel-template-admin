@@ -6,7 +6,7 @@
 #  Runtime: FrankenPHP (Caddy web server with PHP embedded in the same process,
 #           no PHP-FPM; optional worker mode).
 #  Stages:  vendor             → composer dependencies (without dev)
-#           assets             → frontend build (Vite/Vue)
+#           assets             → frontend build (Vite)
 #           base               → shared runtime with PHP extensions
 #           prod    → final image (default)
 #           dev     → development image (with dev dependencies, no build)
@@ -28,7 +28,7 @@ FROM node:26-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY vite.config.ts tsconfig.json ./
+COPY vite.config.js ./
 COPY resources ./resources
 COPY public ./public
 RUN npm run build

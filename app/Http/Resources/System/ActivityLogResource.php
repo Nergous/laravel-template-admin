@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * An activity log entry on the log page, the dashboard and the user page
- * (AuditLog in resources/js/admin/types.ts). Expects user loaded.
+ * An activity log entry on the log page, the dashboard and the user page.
+ * Expects user loaded.
  *
  * @mixin ActivityLog
  */

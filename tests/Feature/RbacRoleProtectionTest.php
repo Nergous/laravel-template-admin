@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -35,10 +35,12 @@ class RbacRoleProtectionTest extends TestCase
         Role::findByName('admin', 'web')->revokePermissionTo(['roles.view', 'users.view']);
 
         $this->get(route('admin.users.index'))->assertOk();
-        $this->get(route('admin.roles.index'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('auth.can', fn ($can) => collect($can)->contains('roles.view')));
+        $response = $this->get(route('admin.roles.index'))->assertOk()->assertViewIs('admin.roles.index');
+
+        // The interface keeps offering what the revoked permissions unlock.
+        $this->assertTrue(auth()->user()->can('roles.view'));
+        $this->assertArrayHasKey('Роли', $this->sidebarBadges($response));
+        $this->assertArrayHasKey('Пользователи', $this->sidebarBadges($response));
     }
 
     public function test_role_update_without_permissions_key_keeps_the_permissions(): void
@@ -95,13 +97,15 @@ class RbacRoleProtectionTest extends TestCase
         $chief->givePermissionTo(['users.view', 'backups.download']);
         $this->actingAsUserWith(['roles.view', 'roles.delete', 'users.view']);
 
-        $this->get(route('admin.roles.show', $chief))
-            ->assertInertia(fn (Assert $page) => $page->where('role.can_delete', false));
+        $deleteForms = fn (TestResponse $page, Role $role) => $this->htmlValues($page, sprintf('//form[@action="%s"]', route('admin.roles.destroy', $role)));
+
+        $this->assertCount(0, $deleteForms($this->get(route('admin.roles.show', $chief))->assertOk(), $chief));
         $this->delete(route('admin.roles.destroy', $chief))->assertForbidden();
         $this->assertNotNull($chief->fresh());
 
         $helper = Role::create(['name' => 'helper', 'guard_name' => 'web']);
         $helper->givePermissionTo('users.view');
+        $this->assertCount(1, $deleteForms($this->get(route('admin.roles.show', $helper))->assertOk(), $helper));
         $this->delete(route('admin.roles.destroy', $helper))->assertRedirect();
         $this->assertNull($helper->fresh());
     }

@@ -28,7 +28,6 @@ class RolePermissionSeeder extends Seeder
         'activity-log.view', 'activity-log.delete',
         'settings.view', 'settings.edit',
         'backups.view', 'backups.download', 'backups.create', 'backups.delete',
-        'queue.view', 'queue.manage',
     ];
 
     /**

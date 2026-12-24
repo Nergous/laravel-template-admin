@@ -14,13 +14,11 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\System\ActivityLogController;
 use App\Http\Controllers\Admin\System\BackupController;
-use App\Http\Controllers\Admin\System\QueueController;
 use App\Http\Controllers\Admin\System\SettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Middleware\EnsureAccountIsActive;
-use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -30,10 +28,8 @@ Route::redirect('/', '/admin');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-// The admin panel is the only Inertia application: its shared props (user,
-// permissions, sidebar counts) are built for these routes only. A public site
-// added later (Blade or a separate Inertia bundle) stays outside this group.
-Route::prefix('/admin')->middleware(HandleInertiaRequests::class)->group(function () {
+// The admin panel (Blade). A public site added later stays outside this group.
+Route::prefix('/admin')->group(function () {
 
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AuthenticatedSessionController::class, 'create'])
@@ -248,6 +244,9 @@ Route::prefix('/admin')->middleware(HandleInertiaRequests::class)->group(functio
         });
 
         Route::middleware('permission:backups.download')->group(function () {
+            // All media files as one ZIP (dumps hold only the database).
+            Route::get('backups/media', [BackupController::class, 'media'])
+                ->name('admin.backups.media');
             Route::get('backups/{file}', [BackupController::class, 'download'])
                 ->where('file', 'db-[A-Za-z0-9_.-]+')
                 ->name('admin.backups.download');
@@ -263,25 +262,5 @@ Route::prefix('/admin')->middleware(HandleInertiaRequests::class)->group(functio
                 ->where('file', 'db-[A-Za-z0-9_.-]+')
                 ->name('admin.backups.destroy');
         });
-
-        // Queue: pending jobs overview and failed jobs (retry/delete).
-        Route::middleware('permission:queue.view')->group(function () {
-            Route::get('queue', [QueueController::class, 'index'])
-                ->name('admin.queue.index');
-        });
-
-        Route::middleware('permission:queue.manage')->group(function () {
-            Route::post('queue/failed/retry-all', [QueueController::class, 'retryAll'])
-                ->name('admin.queue.retry-all');
-            Route::post('queue/failed/{uuid}/retry', [QueueController::class, 'retry'])
-                ->whereUuid('uuid')
-                ->name('admin.queue.retry');
-            Route::delete('queue/failed/{uuid}', [QueueController::class, 'destroy'])
-                ->whereUuid('uuid')
-                ->name('admin.queue.destroy');
-            Route::delete('queue/failed', [QueueController::class, 'flush'])
-                ->name('admin.queue.flush');
-        });
-
     });
 });

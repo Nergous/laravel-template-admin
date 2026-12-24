@@ -61,7 +61,7 @@ class User extends Authenticatable
         'remember_token',
         // A generated (STORED) column on MySQL/MariaDB only — technical, it
         // enforces UNIQUE for active emails. Hidden so that serialization
-        // (auth.user in Inertia etc.) is the same on every driver.
+        // (JSON responses etc.) is the same on every driver.
         'email_active',
     ];
 

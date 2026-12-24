@@ -11,7 +11,6 @@ const pages = [
     "/admin/users/create",
     "/admin/roles",
     "/admin/permissions",
-    "/admin/queue",
     "/admin/backups",
     "/admin/profile",
     "/admin/settings",
@@ -41,9 +40,7 @@ for (const path of pages) {
 }
 
 test("no axe violations in the dark theme", async ({ page }) => {
-    await page.addInitScript(() =>
-        localStorage.setItem("nergous-ui-vue-theme", "dark"),
-    );
+    await page.addInitScript(() => localStorage.setItem("admin-theme", "dark"));
     await page.goto("/admin/users");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -64,9 +61,9 @@ test.describe("signed out", () => {
     }) => {
         await page.goto("/admin/login");
         await page.getByLabel("Email").fill("admin@example.com");
-        await page.getByLabel("Пароль", { exact: true }).fill("wrong-pass");
+        await page.getByLabel(/Пароль/).fill("wrong-pass");
         await page.getByRole("button", { name: "Войти" }).click();
         await expect(page).toHaveURL(/\/admin\/login$/);
-        await expect(page.locator(".n-field__error").first()).toBeVisible();
+        await expect(page.locator(".error-message").first()).toBeVisible();
     });
 });

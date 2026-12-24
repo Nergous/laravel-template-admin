@@ -6,9 +6,8 @@ use App\Enums\MediaType;
 
 /**
  * Media library upload limits shared by the upload and replace requests and
- * by the upload widgets (UploadRules in
- * resources/js/admin/composables/useMediaUpload.ts), which check files before
- * sending them. Allowed extensions come from MediaType::extensions().
+ * by the upload widgets (resources/js/admin/lib/upload.js), which check files
+ * before sending them. Allowed extensions come from MediaType::extensions().
  */
 final class UploadRules
 {

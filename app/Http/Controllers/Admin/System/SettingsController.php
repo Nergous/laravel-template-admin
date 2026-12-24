@@ -7,9 +7,8 @@ use App\Enums\SettingsPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\System\UpdateSettingsRequest;
 use App\Services\System\SettingsService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * Application settings: reading and saving the SettingsPage::Settings fields.
@@ -19,12 +18,12 @@ class SettingsController extends Controller
     public function __construct(private readonly SettingsService $settings) {}
 
     /**
-     * Returns the settings (grouped). Favicon and OG images are picked via the
-     * shared MediaPicker (GET /admin/media/browse).
+     * The settings form (grouped). Favicon and OG images are picked from the
+     * media library.
      */
-    public function index(): Response
+    public function index(): View
     {
-        return Inertia::render('Settings/Index', [
+        return view('admin.settings.index', [
             'settings' => $this->settings->values(SettingsPage::Settings),
             'accents' => AccentPreset::options(),
         ]);

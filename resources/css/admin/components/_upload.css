@@ -1,0 +1,192 @@
+/* resources/css/admin/components/_upload.css */
+
+/* ---------- ЗОНА ЗАГРУЗКИ ---------- */
+.upload-area {
+    border: var(--upload-area-border);
+    border-radius: var(--upload-area-border-radius);
+    padding: var(--upload-area-padding);
+    margin-bottom: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--upload-area-gap);
+    flex-wrap: wrap;
+    background-color: var(--color-background-alt);
+    transition:
+        border-color var(--transition-base),
+        background-color var(--transition-base);
+}
+
+.upload-area:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-surface);
+}
+
+.upload-area.drag-over {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
+    border-style: solid;
+}
+
+.upload-area input[type="file"] {
+    flex: 1;
+    min-width: 12.5rem;
+    padding: var(--space-2) 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-base);
+    cursor: pointer;
+}
+
+.upload-area input[type="file"]::file-selector-button {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    border: none;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    cursor: pointer;
+    margin-right: var(--space-3);
+    transition: background-color var(--transition-base);
+}
+
+.upload-area input[type="file"]::file-selector-button:hover {
+    background-color: var(--color-primary-dark);
+}
+
+/* Текст-подсказка в зоне загрузки */
+.upload-hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: var(--space-2);
+}
+
+/* ---------- ПРЕВЬЮ ФОТО ---------- */
+.photo-thumb {
+    width: var(--photo-thumb-size);
+    height: var(--photo-thumb-size);
+    object-fit: cover;
+    border-radius: var(--photo-thumb-radius);
+    display: block;
+    cursor: zoom-in;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-alt);
+    transition: transform var(--transition-base);
+}
+
+.photo-thumb:hover {
+    transform: scale(1.02);
+}
+
+/* Контейнер для превьюшек */
+.photo-preview-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.photo-preview-item {
+    position: relative;
+    width: var(--photo-thumb-size);
+    height: var(--photo-thumb-size);
+}
+
+.photo-preview-remove {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-danger);
+    color: var(--color-white);
+    border: 2px solid var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--transition-base);
+    padding: 0;
+    font-size: var(--text-sm);
+    line-height: 1;
+}
+
+.photo-preview-item:hover .photo-preview-remove {
+    opacity: 1;
+}
+
+.photo-preview-remove:hover {
+    background: var(--color-danger-dark);
+}
+
+.photo-preview-remove svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ---------- СОСТОЯНИЕ ЗАГРУЗКИ ---------- */
+.upload-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.upload-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: var(--radius-full);
+    animation: spin 0.7s linear infinite;
+}
+
+/* ---------- PDF-ССЫЛКА (existing programm_file) ---------- */
+.pdf-existing-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Помечен к удалению (file-removal.js) — удалится при сохранении, можно вернуть */
+.pdf-existing-row.removed .pdf-existing-link {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.pdf-existing-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-background-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-base);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color var(--transition-base);
+}
+
+.pdf-existing-link:hover {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width: 40rem) {
+    .upload-area {
+        padding: var(--space-4);
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .upload-area input[type="file"] {
+        min-width: 100%;
+    }
+}

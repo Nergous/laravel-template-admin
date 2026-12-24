@@ -11,10 +11,18 @@ The admin was restructured (architecture, fixes and feature removals). These ent
 first in each section and are marked **Breaking** where an existing installation or
 integration has to change. Earlier entries of this section describe intermediate states;
 where they conflict (the bell, "sign in as", the forced password change, backup
-encryption), the first entries win.
+encryption, the Inertia/Vue frontend, the job queue page), the first entries win.
 
 ### Added
 
+- "Скачать медиа (ZIP)" on the backups page: `GET /admin/backups/media`
+  (`backups.download`) streams every file of the media library — originals,
+  thumbnails and size variants — without compression, logged as `media_exported`.
+  New dependency `maennchen/zipstream-php` (needs `ext-zlib`, `ext-mbstring` and
+  64-bit PHP).
+- Blade components of the admin (`resources/views/components/admin`), the sidebar
+  definition in `App\Support\Navigation` and the layout data in
+  `AdminLayoutComposer`.
 - record-level authorization through policies (`UserPolicy`, `RolePolicy`)
   applied with `can:` route middleware; a record above the actor answers 403.
 - permanent deletion of users — the "Удалить навсегда" checkbox in
@@ -128,6 +136,16 @@ encryption), the first entries win.
 
 ### Changed
 
+- **Breaking** — the admin panel has a new design and was migrated from Vue + Inertia
+  to Blade templates with plain ES modules in `resources/js/admin` driven by
+  `data-*` attributes and plain CSS in `resources/css/admin`. Custom Vue pages have
+  to be rewritten in Blade (see `docs/frontend.md`). The Vite config is `vite.config.js`; the npm
+  scripts `typecheck` and `test:js` are gone. Run `composer install`, `npm ci` and
+  `npm run build` when upgrading.
+- forms submit normally and redirect back; the permission matrix toggle routes
+  answer `{ "message": … }` to JSON requests. Scripts send `X-CSRF-TOKEN` from the
+  page's `<meta>` tag, and a 401 or 419 opens the "Сессия истекла" dialog instead
+  of refreshing the token and retrying.
 - controllers are grouped as `Admin/{Access,Account,Content/Media,System}`
   (plus the invokable `DashboardController` and `SearchController`), sign-in is
   `Auth\AuthenticatedSessionController`, FormRequests and services follow the same
@@ -212,6 +230,15 @@ encryption), the first entries win.
 
 ### Removed
 
+- **Breaking** — the job queue section: the `/admin/queue*` routes, the
+  `queue.view` and `queue.manage` permissions (deleted by a migration),
+  `QueueController` and the failed-jobs and stalled-queue items of "Требует
+  внимания". Queued jobs and `QUEUE_CONNECTION` are unaffected: use
+  `php artisan queue:failed` / `queue:retry` for failed jobs; `/up?full=1` still
+  reports a stalled `database` queue (`App\Services\System\QueueHealth`).
+- **Breaking** — `inertiajs/inertia-laravel`, `HandleInertiaRequests`,
+  `config/inertia.php`, the Vue components, the TypeScript sources and the
+  `tests/js` unit tests.
 - **Breaking** — "sign in as" (impersonation): the routes, the
   `users.impersonate` permission, the impersonator columns of the activity log and the
   log entries of entering and leaving the mode (deleted by a migration).

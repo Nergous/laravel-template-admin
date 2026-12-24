@@ -1,0 +1,436 @@
+/* resources/css/admin/components/_table.css */
+
+/* ---------- БАЗОВАЯ ТАБЛИЦА ---------- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--table-font-size);
+    line-height: var(--leading-normal);
+}
+
+/* Заголовок таблицы */
+.table thead {
+    background-color: var(--table-header-bg);
+}
+
+/* Sticky header при скролле длинных таблиц — только на десктопе */
+@media (min-width: 40rem) {
+    .table thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .table thead th {
+        background-color: var(--table-header-bg);
+        box-shadow: 0 1px 0 var(--table-border-color);
+    }
+
+    /* Горизонтальный скролл, когда таблица шире карточки
+       (например при открытом сайдбаре на 1024-1279px) */
+    .card:has(> .table) {
+        overflow-x: auto;
+    }
+}
+
+.table thead th {
+    font-weight: var(--font-semibold);
+    color: var(--color-text-base);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* Ячейки */
+.table th,
+.table td {
+    padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+    text-align: left;
+    border-bottom: 1px solid var(--table-border-color);
+    vertical-align: middle;
+}
+
+/* Строки */
+.table tbody tr:hover {
+    background-color: var(--table-row-hover-bg);
+}
+
+/* Выравнивание в ячейках */
+.table th.text-right,
+.table td.text-right {
+    text-align: right;
+}
+
+.table th.text-center,
+.table td.text-center {
+    text-align: center;
+}
+
+/* Действия (кнопки) в последней колонке */
+.table td:last-child,
+.table th:last-child {
+    white-space: nowrap;
+    width: 1%;
+}
+
+/* ---------- ВАРИАНТЫ ТАБЛИЦ ---------- */
+
+/* Компактная таблица */
+.table-sm th,
+.table-sm td {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+}
+
+/* Простая таблица (без границ между строками) */
+.table-plain th,
+.table-plain td {
+    border-bottom: none;
+}
+
+/* Таблица с обводкой */
+.table-bordered {
+    border: 1px solid var(--table-border-color);
+    border-radius: var(--table-border-radius);
+    overflow: hidden;
+}
+
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid var(--table-border-color);
+}
+
+/* Таблица с полосками (зебра) */
+.table-striped tbody tr:nth-child(even) {
+    background-color: var(--color-gray-50);
+}
+
+.table-striped tbody tr:hover {
+    background-color: var(--table-row-hover-bg);
+}
+
+/* Фиксированная ширина колонок */
+.table-fixed {
+    table-layout: fixed;
+}
+
+/* ---------- ПУСТОЕ СОСТОЯНИЕ ---------- */
+.table-empty {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.table-empty td {
+    padding: var(--space-8) var(--space-4);
+}
+
+/* ---------- ОГРАНИЧЕНИЕ ТЕКСТА В ЯЧЕЙКЕ ---------- */
+.table-cell-truncate {
+    max-width: 25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- ЧЕКБОКСЫ В ТАБЛИЦЕ ---------- */
+.table-checkbox {
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.table th:first-child:has(.table-checkbox),
+.table td:first-child:has(.table-checkbox) {
+    width: 1%;
+    padding-right: 0;
+}
+
+/* ---------- СОРТИРОВКА ---------- */
+.table-sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.table-sortable:hover {
+    color: var(--color-primary);
+}
+
+.table-sort-icon {
+    display: inline-block;
+    margin-left: var(--space-1);
+    font-size: var(--text-xs);
+    opacity: 0.5;
+    transition: opacity var(--transition-base);
+}
+
+.table-sortable:hover .table-sort-icon {
+    opacity: 1;
+}
+
+.table-sortable.sorted-asc .table-sort-icon,
+.table-sortable.sorted-desc .table-sort-icon {
+    opacity: 1;
+    color: var(--color-primary);
+}
+
+/* ---------- КНОПКИ ДЕЙСТВИЙ В ТАБЛИЦЕ ---------- */
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width: 48rem) {
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════ */
+/*            МОБИЛЬНЫЙ РЕЖИМ: ТАБЛИЦА → СПИСОК КАРТОЧЕК (< 640px)             */
+/* ════════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 39.9375rem) {
+    /* 640px */
+
+    /* Обёртка .card вокруг таблицы теряет padding — карточки сами дают визуал */
+    .card:has(> .table) {
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+    }
+
+    .table,
+    .table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    /* Заголовок скрыт — лейблы живут в data-label на td */
+    .table thead {
+        display: none;
+    }
+
+    /* Каждая строка — карточка */
+    .table tbody tr {
+        display: block;
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--card-border-radius);
+        padding: var(--space-4);
+        padding-top: var(--space-10);
+        margin-bottom: var(--space-3);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Нет чекбокса и нет actions → убираем лишний верхний отступ */
+    .table tbody tr:not(:has(.td-checkbox)):not(:has(.td-actions)) {
+        padding-top: var(--space-4);
+    }
+
+    .table tbody tr:hover {
+        background: var(--card-bg);
+    }
+
+    .table th,
+    .table td {
+        border: none;
+        padding: var(--space-2) 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: var(--space-3);
+        width: 100%;
+    }
+
+    /* Лейбл из data-label */
+    .table td[data-label]::before {
+        content: attr(data-label);
+        font-weight: var(--font-semibold);
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        flex-shrink: 0;
+        padding-top: 0.125rem;
+    }
+
+    .table td[data-label] {
+        text-align: right;
+    }
+
+    .table td[data-label] > * {
+        max-width: 60%;
+    }
+
+    /* Колонки, которые не показываем на мобильном */
+    .table td[data-hide-mobile],
+    .table th[data-hide-mobile] {
+        display: none;
+    }
+
+    /* Заголовок карточки */
+    .table td.td-title {
+        display: block;
+        font-size: var(--text-base);
+        font-weight: var(--font-semibold);
+        color: var(--color-text-base);
+        padding: 0 0 var(--space-2) 0;
+        margin-bottom: var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        text-align: left;
+    }
+
+    .table td.td-title::before {
+        display: none;
+    }
+
+    .table td.td-title > * {
+        max-width: 100%;
+    }
+
+    /* Превью-изображение в td-title (photos) занимает полную ширину */
+    .table td.td-title img {
+        width: 100%;
+        height: auto;
+        max-height: 12rem;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        display: block;
+    }
+
+    /* Чекбокс — absolute слева сверху */
+    .table td.td-checkbox,
+    .table th.td-checkbox {
+        position: absolute;
+        top: var(--space-3);
+        left: var(--space-3);
+        width: auto;
+        padding: 0;
+        margin: 0;
+    }
+
+    .table td.td-checkbox::before,
+    .table th.td-checkbox::before {
+        display: none;
+    }
+
+    .table td.td-checkbox input[type="checkbox"],
+    .table th.td-checkbox input[type="checkbox"] {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    /* Actions — absolute справа сверху */
+    .table td.td-actions {
+        position: absolute;
+        top: var(--space-2);
+        right: var(--space-2);
+        width: auto;
+        padding: 0;
+        margin: 0;
+        justify-content: flex-end;
+    }
+
+    .table td.td-actions::before {
+        display: none;
+    }
+
+    .table td.td-actions .table-actions {
+        gap: var(--space-1);
+    }
+
+    /* Пустое состояние */
+    .table tbody tr:has(td[colspan]) {
+        padding: var(--space-6);
+    }
+
+    .table tbody tr td[colspan] {
+        display: block;
+        text-align: center;
+        padding: 0;
+    }
+
+    .table tbody tr td[colspan]::before {
+        display: none;
+    }
+
+    /* Пагинация под карточками */
+    .card > .pagination {
+        padding: var(--space-4) 0;
+    }
+}
+
+/* Мобильный селект сортировки */
+.sort-select-mobile {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.sort-select-mobile-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sort-select-mobile-control {
+    flex: 1;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    border: var(--input-border);
+    font-size: var(--text-sm);
+    background: var(--color-surface);
+    min-height: 2.75rem;
+}
+
+@media (max-width: 39.9375rem) {
+    .sort-select-mobile {
+        display: flex;
+    }
+}
+
+/* ---------- LOADING OVERLAY (при смене фильтров) ---------- */
+.card.is-loading {
+    position: relative;
+    pointer-events: none;
+}
+
+.card.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.7);
+    z-index: 20;
+    border-radius: inherit;
+}
+
+.card.is-loading::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 21;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid var(--color-gray-200);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: table-spin 0.8s linear infinite;
+}
+
+@keyframes table-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}

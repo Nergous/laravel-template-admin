@@ -1,0 +1,115 @@
+/* resources/css/admin/components/_floating-action-bar.css */
+
+/* ---------- ПЛАВАЮЩАЯ ПАНЕЛЬ ДЕЙСТВИЙ (база) ----------
+   Используется как:
+     - .bulk-bar      — массовые действия (показывается через .show)
+     - .form-actions-bar — кнопки сохранить/удалить в формах (всегда видна)
+*/
+.floating-action-bar {
+    position: fixed;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-3) var(--space-5);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    box-shadow: var(--shadow-lg);
+    z-index: var(--z-sticky);
+    white-space: nowrap;
+    max-width: calc(100vw - var(--space-8));
+    overflow-x: auto;
+}
+
+/* Десктоп с постоянным сайдбаром: центр — по области контента, а не по окну,
+   иначе на 1024–1300px панель наезжала на сайдбар. */
+@media (min-width: 64rem) {
+    .floating-action-bar {
+        left: calc(50% + var(--sidebar-width) / 2);
+        max-width: calc(100vw - var(--sidebar-width) - var(--space-8));
+    }
+}
+
+/* Открыт off-canvas сайдбар (< 1024px): панель (z 200) была выше меню (z 100)
+   и закрывала «Выйти» и переключатель темы — прячем её на это время. */
+@media (max-width: 63.9375rem) {
+    body.sidebar-open .floating-action-bar {
+        visibility: hidden;
+    }
+}
+
+/* На мобильном — full-width прижатый к низу */
+@media (max-width: 39.9375rem) {
+    /* 640px */
+    .floating-action-bar {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transform: none;
+        max-width: 100%;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        padding: var(--space-3) var(--space-4);
+        flex-wrap: wrap;
+        white-space: normal;
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+    }
+}
+
+/* ---------- FORM-ACTIONS-BAR (Save / Delete / Stay в формах) ----------
+   База — .floating-action-bar; тут специфика для submit-формы. */
+.form-actions-bar .checkbox-field {
+    margin: 0;
+}
+
+.form-actions-bar .checkbox-label {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    margin-bottom: 0;
+}
+
+.form-actions-bar__actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-left: auto;
+}
+
+@media (max-width: 39.9375rem) {
+    .form-actions-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: var(--space-3);
+    }
+
+    .form-actions-bar__actions {
+        margin-left: 0;
+        flex-direction: column-reverse;
+        gap: var(--space-2);
+    }
+
+    .form-actions-bar .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-actions-bar .checkbox-field {
+        width: 100%;
+    }
+}
+
+/* ---------- PADDING-BOTTOM КОНТЕНТА ---------- */
+/* Когда форма содержит floating bar — основной контент не должен
+   перекрываться этой панелью (последняя секция / кнопки внутри формы). */
+body.has-form-actions-bar .content {
+    padding-bottom: 7rem;
+}
+
+@media (max-width: 39.9375rem) {
+    body.has-form-actions-bar .content {
+        padding-bottom: 9rem;
+    }
+}

@@ -5,12 +5,10 @@ namespace App\Http\Controllers\Admin\Access;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Access\BulkUserActionRequest;
 use App\Http\Requests\Access\UserTrashFilterRequest;
-use App\Http\Resources\Access\UserResource;
 use App\Models\User;
 use App\Services\Access\UserTrashService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
  * User trash: soft-deleted accounts, restoring and permanent deletion. Access
@@ -23,25 +21,22 @@ class UserTrashController extends Controller
     public function __construct(private readonly UserTrashService $trash) {}
 
     /** Soft-deleted users with search, sorting and page size. */
-    public function index(UserTrashFilterRequest $request): Response|RedirectResponse
+    public function index(UserTrashFilterRequest $request): View|RedirectResponse
     {
         $users = $this->trash->listQuery($request->search())
             ->with(['roles.permissions', 'permissions'])
             ->orderBy($request->sortColumn(), $request->sortDirection())
             ->orderBy('id')
             ->paginate($request->perPage())
-            ->withQueryString()
-            ->through(fn (User $user) => (new UserResource($user))->resolve($request));
+            ->withQueryString();
 
         if ($redirect = $this->redirectPastLastPage($users, $request)) {
             return $redirect;
         }
 
-        return Inertia::render('Users/Trashed', [
+        return view('admin.users.trashed', [
             'users' => $users,
             ...$request->sortProps(),
-            ...$request->perPageProps(),
-            'filters' => ['search' => $request->search()],
         ]);
     }
 

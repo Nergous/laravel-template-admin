@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Media;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\System\SidebarCounts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SidebarCountsTest extends TestCase
@@ -17,27 +19,29 @@ class SidebarCountsTest extends TestCase
      */
     public function test_counts_are_gated_by_view_permission(): void
     {
-        $this->actingAsUserWith(['users.view']); // view users only
+        $actor = $this->actingAsUserWith(['users.view']); // view users only
 
-        $this->get(route('admin.users.index'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.users', fn ($v) => $v !== null)
-                ->where('counts.roles', null)
-                ->where('counts.permissions', null)
-                ->where('counts.media', null));
+        $response = $this->get(route('admin.users.index'))->assertOk();
+
+        // Sections without *.view are not listed at all; the dashboard has no counter.
+        $this->assertSame(['Главная' => null, 'Пользователи' => (string) User::count()], $this->sidebarBadges($response));
+
+        $counts = app(SidebarCounts::class)->for($actor);
+        $this->assertNotNull($counts['users']);
+        $this->assertNull($counts['roles']);
+        $this->assertNull($counts['permissions']);
+        $this->assertNull($counts['media']);
     }
 
     public function test_admin_sees_all_counts(): void
     {
-        $this->actingAsAdmin();
+        $admin = $this->actingAsAdmin();
 
-        $this->get(route('admin.users.index'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.users', fn ($v) => $v !== null)
-                ->where('counts.roles', fn ($v) => $v !== null)
-                ->missing('counts.recentActivity'));
+        $badges = $this->sidebarBadges($this->get(route('admin.users.index'))->assertOk());
+
+        $this->assertSame((string) User::count(), $badges['Пользователи']);
+        $this->assertSame((string) Role::count(), $badges['Роли']);
+        $this->assertSame(['users', 'roles', 'permissions', 'media'], array_keys(app(SidebarCounts::class)->for($admin)));
     }
 
     public function test_media_count_is_visible_only_with_media_view_permission(): void
@@ -45,10 +49,8 @@ class SidebarCountsTest extends TestCase
         Media::factory()->create();
         $this->actingAsUserWith(['media.view']);
 
-        $this->get(route('admin.media.index'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.media', 1)
-                ->where('counts.users', null));
+        $response = $this->get(route('admin.media.index'))->assertOk();
+
+        $this->assertSame(['Главная' => null, 'Медиатека' => '1'], $this->sidebarBadges($response));
     }
 }

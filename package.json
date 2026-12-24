@@ -4,12 +4,10 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "typecheck": "vue-tsc --noEmit",
-        "test:js": "node --test \"tests/js/*.test.ts\"",
         "test:e2e": "playwright test",
         "dev": "vite",
-        "format": "prettier --write \"resources/js/**/*.{ts,vue}\" \"tests/e2e/*.ts\" vite.config.ts playwright.config.ts tsconfig.json",
-        "format:check": "prettier --check \"resources/js/**/*.{ts,vue}\" \"tests/e2e/*.ts\" vite.config.ts playwright.config.ts tsconfig.json"
+        "format": "prettier --write \"resources/js/**/*.js\" \"tests/e2e/*.ts\" vite.config.js playwright.config.ts",
+        "format:check": "prettier --check \"resources/js/**/*.js\" \"tests/e2e/*.ts\" vite.config.js playwright.config.ts"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.13.0",
@@ -18,14 +16,11 @@
         "concurrently": "^10.0.5",
         "laravel-vite-plugin": "^3.2.0",
         "prettier": "^3.9.6",
-        "typescript": "^6.0.2",
-        "vite": "^8.3.0",
-        "vue-tsc": "^3.3.11"
+        "vite": "^8.3.0"
     },
     "dependencies": {
-        "@inertiajs/vue3": "^3.7.1",
-        "@vitejs/plugin-vue": "^6.0.8",
-        "nergous-ui-vue": "1.2.0",
-        "vue": "^3.5.42"
+        "cropperjs": "^1.7.0",
+        "feather-icons": "^4.29.2",
+        "quill": "2.0.2"
     }
 }

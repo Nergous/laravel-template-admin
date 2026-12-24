@@ -10,9 +10,7 @@
         @section('content') ... @endsection
 
     Pages add their own styles/scripts through @push('head') / @push('scripts').
-    The layout also works as an Inertia root view: when $page is present it
-    renders @inertiaHead/@inertia instead of the content section. Any inline
-    <script> needs nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"
+    Any inline <script> needs nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"
     to run in production.
 --}}
 <!DOCTYPE html>
@@ -45,17 +43,10 @@
     @endif
 
     @stack('head')
-    @isset($page)
-        @inertiaHead
-    @endisset
 </head>
 
 <body>
-    @isset($page)
-        @inertia
-    @else
-        @yield('content')
-    @endisset
+    @yield('content')
 
     @stack('scripts')
 </body>

@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Services\System\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AuditTrailTest extends TestCase
@@ -119,11 +118,12 @@ class AuditTrailTest extends TestCase
         $first = User::factory()->create(['name' => 'First']);
         $second = User::factory()->create(['name' => 'Second']);
 
-        $this->get(route('admin.activity-log.index', ['subject_type' => User::class, 'subject_id' => $first->id]))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('subjectLabel', 'First')
-                ->where('logs.data', fn ($logs) => collect($logs)->every(fn ($log) => $log['subject'] === 'First')
-                    && collect($logs)->isNotEmpty()));
+        $response = $this->get(route('admin.activity-log.index', ['subject_type' => User::class, 'subject_id' => $first->id]))
+            ->assertViewIs('admin.activity-log.index')
+            ->assertViewHas('subjectLabel', 'First');
+
+        $subjects = collect($response->viewData('logs')->items())->pluck('subject');
+        $this->assertSame(['First'], $subjects->unique()->values()->all());
     }
 
     public function test_role_deletion_is_logged_after_the_delete(): void

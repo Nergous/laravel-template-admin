@@ -1,0 +1,310 @@
+/* resources/css/admin/layouts/_sidebar.css */
+
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background-color: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--sidebar-padding);
+    overflow-y: auto;
+    z-index: var(--z-dropdown);
+}
+
+/* Заголовок сайдбара */
+.sidebar-header {
+    flex-shrink: 0;
+}
+
+.sidebar-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--color-white);
+    margin-bottom: var(--space-6);
+    line-height: var(--leading-tight);
+    word-break: break-word;
+}
+
+/* Логотип */
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    text-decoration: none;
+}
+
+.sidebar-logo img {
+    width: 2rem;
+    height: 2rem;
+}
+
+.sidebar-logo span {
+    font-size: var(--text-lg);
+    font-weight: var(--font-bold);
+    color: var(--color-white);
+}
+
+/* ---------- МЕНЮ ---------- */
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--menu-gap);
+    flex: 1;
+    margin: var(--space-4) 0;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--menu-item-padding);
+    border-radius: var(--menu-item-radius);
+    color: var(--menu-item-color);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-base);
+}
+
+.menu-item:hover {
+    background-color: var(--menu-item-hover-bg);
+    color: var(--color-white);
+}
+
+.menu-item.active {
+    background-color: var(--menu-item-active-bg);
+    color: var(--color-white);
+}
+
+.menu-item svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* Иконка в пункте меню */
+.menu-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Разделитель в меню */
+.menu-divider {
+    height: 1px;
+    background-color: var(--color-gray-700);
+    margin: var(--space-3) 0;
+}
+
+/* Заголовок группы меню */
+.menu-group-title {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-400);
+}
+
+/* Вложенное меню */
+.menu-sub {
+    padding-left: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.menu-sub .menu-item {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+}
+
+/* ---------- НИЖНЯЯ ЧАСТЬ САЙДБАРА ---------- */
+.sidebar-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-gray-700);
+}
+
+/* Каждая ячейка (кнопка или форма) равна по ширине */
+.sidebar-bottom > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.sidebar-bottom form {
+    display: flex;
+    margin: 0;
+}
+
+/* Иконочные кнопки в сайдбаре (?, тема, назад, выход) — заполняют свою ячейку */
+.sidebar-bottom .btn-icon {
+    width: 100%;
+    height: 2.25rem;
+    justify-content: center;
+    gap: 0;
+}
+
+.sidebar-bottom .btn-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* Специфичные цвета для кнопок сайдбара */
+.sidebar-bottom .btn-secondary {
+    background-color: transparent;
+    color: var(--menu-item-color);
+    border-color: transparent;
+}
+
+.sidebar-bottom .btn-secondary:hover {
+    background-color: var(--menu-item-hover-bg);
+    color: var(--color-white);
+}
+
+.sidebar-bottom .btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+}
+
+.sidebar-bottom .btn-danger:hover {
+    background-color: var(--color-danger-dark);
+}
+
+/* ---------- САЙДБАР: HEADER С КРЕСТИКОМ ---------- */
+.sidebar-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-shrink: 0;
+}
+
+.sidebar-close {
+    display: none; /* виден только на мобильном/планшете */
+    width: 2.75rem; /* 44px — touch target */
+    height: 2.75rem;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-gray-300);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    flex-shrink: 0;
+    margin: calc(-1 * var(--space-2));
+}
+
+.sidebar-close:hover {
+    background: var(--menu-item-hover-bg);
+    color: var(--color-white);
+}
+
+.sidebar-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* ---------- BURGER (КНОПКА ОТКРЫТИЯ САЙДБАРА) ---------- */
+.mobile-menu-toggle {
+    display: none; /* виден только на мобильном/планшете */
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-base);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    z-index: var(--z-sticky);
+    transition: all var(--transition-base);
+}
+
+.mobile-menu-toggle:hover {
+    background: var(--color-background-alt);
+}
+
+.mobile-menu-toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* ---------- OVERLAY ---------- */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: calc(var(--z-dropdown) - 1);
+    animation: sidebar-overlay-fade 0.2s ease;
+}
+
+.sidebar-overlay.show {
+    display: block;
+}
+
+@keyframes sidebar-overlay-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ---------- АДАПТИВ: SIDEBAR КАК OFF-CANVAS НА < 1024px ---------- */
+@media (max-width: 63.9375rem) {
+    /* 1024px */
+    /* visibility — чтобы Tab не уходил в спрятанное за край меню;
+       прячем после окончания выезда (задержка = длительность transform) */
+    .sidebar {
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition:
+            transform var(--transition-slow),
+            visibility 0s linear 0.3s;
+        box-shadow: var(--shadow-lg);
+        z-index: var(--z-dropdown);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+        transition:
+            transform var(--transition-slow),
+            visibility 0s;
+    }
+
+    .mobile-menu-toggle,
+    .sidebar-close {
+        display: flex;
+    }
+
+    /* Когда sidebar открыт, запретить скролл body */
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    /* Скрываем burger когда sidebar открыт — иначе висит поверх меню */
+    body.sidebar-open .mobile-menu-toggle {
+        display: none;
+    }
+}

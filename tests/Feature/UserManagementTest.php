@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -181,7 +181,7 @@ class UserManagementTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $admin->id, 'deleted_at' => null]);
     }
 
-    public function test_users_index_renders_inertia_page(): void
+    public function test_users_index_renders_page(): void
     {
         Permission::findOrCreate('users.view', 'web');
         $user = User::factory()->create();
@@ -189,11 +189,10 @@ class UserManagementTest extends TestCase
 
         $this->actingAs($user)
             ->get('/admin/users')
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/Index')
-                ->has('users.data')
-                ->has('roles')
-            );
+            ->assertOk()
+            ->assertViewIs('admin.users.index')
+            ->assertViewHas('users', fn ($users) => $users instanceof LengthAwarePaginator)
+            ->assertViewHas('roles');
     }
 
     public function test_user_resource_pages_have_shareable_urls_and_enforce_write_permissions(): void
@@ -202,23 +201,20 @@ class UserManagementTest extends TestCase
         $target = User::factory()->create(['name' => 'Target User']);
 
         $this->get(route('admin.users.show', $target))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/Show')
-                ->where('user.id', $target->id)
-                ->where('user.name', 'Target User')
-            );
-        $this->get(route('admin.users.create'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/FormPage')
-                ->where('mode', 'create')
-                ->has('allRoles')
-            );
-        $this->get(route('admin.users.edit', $target))
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Users/FormPage')
-                ->where('mode', 'edit')
-                ->where('user.id', $target->id)
-            );
+            ->assertViewIs('admin.users.show')
+            ->assertViewHas('user', fn (User $user) => $user->id === $target->id)
+            ->assertSee('Target User');
+
+        $create = $this->get(route('admin.users.create'))
+            ->assertViewIs('admin.users.form')
+            ->assertViewHas('allRoles', fn ($roles) => $roles->contains('name', 'admin'));
+        $this->assertNull($create->viewData('user'));
+        $this->assertSame([route('admin.users.store')], $this->htmlValues($create, '//form[@data-main-form]/@action'));
+
+        $edit = $this->get(route('admin.users.edit', $target))
+            ->assertViewIs('admin.users.form')
+            ->assertViewHas('user', fn (User $user) => $user->id === $target->id);
+        $this->assertSame([route('admin.users.update', $target)], $this->htmlValues($edit, '//form[@data-main-form]/@action'));
 
         Permission::findOrCreate('users.view', 'web');
         $viewer = User::factory()->create();

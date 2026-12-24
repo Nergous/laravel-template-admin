@@ -1,0 +1,89 @@
+/* resources/css/admin/badges.css */
+
+/* ---------- БАЗОВЫЙ БЕЙДЖ ---------- */
+.badge {
+    display: inline-block;
+    font-size: var(--text-xs); /* 12px */
+    font-weight: var(--font-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    background-color: transparent;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--radius-full); /* 20px → 9999px */
+    padding: var(--space-1) var(--space-2); /* 4px 8px */
+    line-height: 1.4;
+    transition: all var(--transition-base);
+}
+
+/* ---------- РОЛИ (залитые цветом) ---------- */
+.badge-admin {
+    background-color: var(--badge-admin-bg);
+    color: var(--badge-admin-text);
+    border-color: var(--badge-admin-border);
+}
+
+.badge-user {
+    background-color: var(--badge-user-bg);
+    color: var(--badge-user-text);
+    border-color: var(--badge-user-border);
+}
+
+.badge-operator {
+    background-color: var(--badge-operator-bg);
+    color: var(--badge-operator-text);
+    border-color: var(--badge-operator-border);
+}
+
+/* ---------- ВОЗРАСТНЫЕ РЕЙТИНГИ (только обводка) ---------- */
+.badge-age-18 {
+    border-color: var(--badge-age-18);
+    color: var(--badge-age-18);
+}
+
+.badge-age-16 {
+    border-color: var(--badge-age-16);
+    color: var(--badge-age-16);
+}
+
+.badge-age-12 {
+    border-color: var(--badge-age-12);
+    color: var(--badge-age-12);
+}
+
+.badge-age-6 {
+    border-color: var(--badge-age-6);
+    color: var(--badge-age-6);
+}
+
+.badge-age-none {
+    border-color: var(--color-gray-300);
+    color: var(--badge-age-none);
+}
+
+/* ---------- ТИП ОПЛАТЫ (только обводка) ---------- */
+.badge-paid {
+    border-color: var(--badge-paid-border);
+    color: var(--badge-paid-text);
+}
+
+.badge-free {
+    border-color: var(--badge-free-border);
+    color: var(--badge-free-text);
+}
+
+.badge-empty {
+    border-color: var(--badge-empty-border);
+    color: var(--badge-empty-text);
+}
+
+/* ---------- РАЗМЕРЫ (опционально, если нужны) ---------- */
+.badge-sm {
+    font-size: 0.625rem; /* 10px */
+    padding: 0.125rem var(--space-1); /* 2px 4px */
+}
+
+.badge-lg {
+    font-size: var(--text-sm); /* 14px */
+    padding: var(--space-2) var(--space-3); /* 8px 12px */
+}

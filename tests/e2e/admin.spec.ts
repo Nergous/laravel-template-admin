@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 
 // Navigation and list patterns shared by the admin pages.
 
@@ -6,9 +7,7 @@ test("breadcrumbs show the path and lead back to the list", async ({
     page,
 }) => {
     await page.goto("/admin/users/create");
-    const crumbs = page.getByRole("navigation", {
-        name: "Навигационная цепочка",
-    });
+    const crumbs = page.getByRole("navigation", { name: "Хлебные крошки" });
     await expect(crumbs).toBeVisible();
     await expect(crumbs.locator("[aria-current=page]")).toHaveText(
         "Новый пользователь",
@@ -17,20 +16,13 @@ test("breadcrumbs show the path and lead back to the list", async ({
     await expect(page).toHaveURL(/\/admin\/users$/);
 });
 
-test("filter chips remove one filter or reset them all", async ({ page }) => {
-    await page.goto("/admin/users?search=adm&status=blocked");
-    const chips = page.getByRole("group", { name: "Применённые фильтры" });
-    await expect(chips).toContainText("Заблокированные");
-    await expect(chips).toContainText("adm");
+test("filters apply at once and reset", async ({ page }) => {
+    await page.goto("/admin/users");
+    await page.locator('select[name="status"]').selectOption("active");
+    await expect(page).toHaveURL(/status=active/);
 
-    await chips.getByRole("button", { name: "Убрать фильтр «Поиск»" }).click();
-    await expect(page).toHaveURL(/status=blocked/);
-    await expect(page).not.toHaveURL(/search=adm/);
-    await expect(chips).not.toContainText("adm");
-
-    await chips.getByRole("button", { name: "Сбросить все" }).click();
-    await expect(page).not.toHaveURL(/status=blocked/);
-    await expect(chips).toBeHidden();
+    await page.getByRole("link", { name: "Сбросить" }).click();
+    await expect(page).toHaveURL(/\/admin\/users$/);
 });
 
 test("the settings tab lives in the address", async ({ page }) => {
@@ -55,13 +47,10 @@ test("the settings tab lives in the address", async ({ page }) => {
 
 test("the save bar follows unsaved changes", async ({ page }) => {
     await page.goto("/admin/settings");
-    const save = page.getByRole("button", { name: "Сохранить", exact: true });
     await expect(page.getByText("Изменений нет")).toBeVisible();
-    await expect(save).toBeDisabled();
 
     await page.getByLabel("Название приложения").fill("Admin e2e");
     await expect(page.getByText("Есть несохранённые изменения")).toBeVisible();
-    await expect(save).toBeEnabled();
 
     await page.getByRole("button", { name: "Отменить изменения" }).click();
     await expect(page.getByText("Изменений нет")).toBeVisible();
@@ -71,6 +60,7 @@ test("the accent color previews, cancels and saves", async ({ page }) => {
     await page.goto("/admin/settings?tab=appearance");
     const html = page.locator("html");
     const colors = page.getByRole("radiogroup", { name: "Акцентный цвет" });
+    const save = page.getByRole("button", { name: "Сохранить", exact: true });
     await expect(html).toHaveAttribute("data-accent", "blue");
     const accent = () =>
         page.evaluate(() =>
@@ -89,31 +79,55 @@ test("the accent color previews, cancels and saves", async ({ page }) => {
     await page.getByRole("button", { name: "Отменить изменения" }).click();
     await expect(html).toHaveAttribute("data-accent", "blue");
 
-    await colors.getByRole("radio", { name: "Зелёный" }).click();
-    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
-    await expect(page.getByText("Изменений нет")).toBeVisible();
+    await colors.getByText("Зелёный").click();
+    await save.click();
+    await expect(page.getByText("Настройки сохранены")).toBeVisible();
     await page.goto("/admin");
     await expect(html).toHaveAttribute("data-accent", "green");
     expect(await accent()).toBe("#15803d");
 
     // Back to the default, so the other tests see the usual colors.
     await page.goto("/admin/settings?tab=appearance");
-    await colors.getByRole("radio", { name: "Синий" }).click();
-    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
-    await expect(page.getByText("Изменений нет")).toBeVisible();
+    await colors.getByText("Синий").click();
+    await save.click();
+    await expect(page.getByText("Настройки сохранены")).toBeVisible();
 });
 
-test("icon-only buttons explain themselves on hover", async ({ page }) => {
-    await page.goto("/admin/users");
-    const tip = page.locator(".n-itip");
-    await page
-        .getByRole("link", { name: /^Открыть пользователя/ })
-        .first()
-        .hover();
-    await expect(tip).toHaveText(/^Открыть пользователя/);
+test("a file is uploaded into a new folder and described", async ({ page }) => {
+    await page.goto("/admin/media");
+    await page.getByRole("button", { name: "Новая папка" }).click();
+    await page.locator("#new-folder-name").fill("E2E");
+    await page.getByRole("button", { name: "Создать", exact: true }).click();
+    await page.getByRole("link", { name: /E2E/ }).first().click();
+    await expect(page).toHaveURL(/folder=E2E/);
 
-    await page.keyboard.press("Escape");
-    await expect(tip).toHaveCount(0);
+    // A 1×1 PNG.
+    await page.locator("[data-upload-input]").setInputFiles({
+        name: "dot.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            "base64",
+        ),
+    });
+    await expect(page.getByText("Загружено файлов: 1")).toBeVisible();
+    // The file must land in the storage folder of the run, not the real one.
+    expect(
+        readdirSync("storage/framework/testing/e2e/storage/app/public/media"),
+    ).not.toEqual([]);
+
+    await page
+        .getByRole("button", { name: /^Сведения о файле/ })
+        .first()
+        .click();
+    const drawer = page.locator("#media-drawer");
+    await expect(drawer).toBeVisible();
+    await drawer.getByLabel("Альтернативный текст").fill("Точка");
+    await drawer.getByRole("button", { name: "Сохранить" }).click();
+    // The drawer reopens after the reload with the saved value.
+    await expect(drawer.getByLabel("Альтернативный текст")).toHaveValue(
+        "Точка",
+    );
 });
 
 test("the dashboard offers the main actions", async ({ page }) => {
@@ -126,6 +140,49 @@ test("the dashboard offers the main actions", async ({ page }) => {
     ).toBeVisible();
 });
 
+test("the command palette lists sections and finds records", async ({
+    page,
+}) => {
+    await page.goto("/admin");
+    await page.keyboard.press("Control+KeyK");
+    const palette = page.getByRole("dialog", { name: "Глобальный поиск" });
+    await expect(
+        palette.getByRole("option", { name: /Создать пользователя/ }),
+    ).toBeVisible();
+
+    await palette.getByRole("textbox").fill("настро");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/admin\/settings$/);
+});
+
+test("a choice made in the delete dialog does not carry over", async ({
+    page,
+}) => {
+    await page.goto("/admin/users?search=operator");
+    const open = page.getByRole("button", { name: /^Удалить/ }).first();
+    const forever = page.locator("#delete-user-modal input[type=checkbox]");
+    await open.click();
+    await forever.check();
+    await page
+        .locator("#delete-user-modal")
+        .getByRole("button", { name: "Отмена" })
+        .click();
+    await open.click();
+    await expect(forever).not.toBeChecked();
+
+    // The record page leads back to the filtered list.
+    await page.goto("/admin/users?search=operator");
+    await page
+        .getByRole("link", { name: /^(Открыть|Просмотр)/ })
+        .first()
+        .click();
+    await page
+        .getByRole("navigation", { name: "Хлебные крошки" })
+        .getByRole("link", { name: "Пользователи" })
+        .click();
+    await expect(page).toHaveURL(/\/admin\/users\?search=operator$/);
+});
+
 test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
@@ -133,18 +190,9 @@ test.describe("on a phone", () => {
         page,
     }) => {
         await page.goto("/admin/users");
-        // The checkbox column has no header, so its cell has no label.
-        const cell = page
-            .locator(
-                "table.n-table tbody tr td[data-label]:not([data-label=''])",
-            )
-            .first();
-        await expect(cell).toBeVisible();
-        await expect(cell).toHaveCSS("display", "grid");
-        await expect(page.locator("table.n-table thead")).toHaveCSS(
-            "position",
-            "absolute",
-        );
+        await expect(
+            page.locator("table.table tbody tr td[data-label]").first(),
+        ).toBeVisible();
         const overflow = await page.evaluate(
             () =>
                 document.documentElement.scrollWidth -

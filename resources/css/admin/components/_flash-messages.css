@@ -1,0 +1,126 @@
+/* Тосты: правый нижний угол, над плавающими панелями действий */
+.flash-message {
+    position: fixed;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    z-index: var(--z-toast);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: min(30rem, calc(100vw - 2rem));
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-gray-900);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    line-height: var(--leading-normal);
+    box-shadow: var(--shadow-xl);
+    border-left: 4px solid var(--color-primary);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition:
+        opacity var(--transition-slow),
+        transform var(--transition-slow);
+    word-break: break-word;
+}
+
+.flash-message.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.flash-message.success { border-left-color: var(--color-success); }
+.flash-message.error   { border-left-color: var(--color-danger); }
+.flash-message.warning { border-left-color: var(--color-warning); }
+.flash-message.info    { border-left-color: var(--color-info); }
+
+.flash-message-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+.flash-message.success .flash-message-icon { color: var(--color-light-green); }
+.flash-message.error .flash-message-icon   { color: var(--color-light-red); }
+
+.flash-message-text {
+    flex: 1;
+}
+
+/* Поднимаем тост над нижней панелью «Сохранить» / bulk-bar */
+body.has-form-actions-bar .flash-message,
+body.has-bulk-bar .flash-message {
+    bottom: calc(var(--space-6) + 4.5rem);
+}
+
+.flash-message-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.flash-message-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.flash-message-close svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.flash-undo-form {
+    display: inline;
+    margin: 0;
+}
+
+.flash-undo-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: inherit;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.flash-undo-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="dark"] .flash-message {
+    background: var(--color-gray-100);
+    color: var(--color-gray-900);
+}
+
+[data-theme="dark"] .flash-undo-btn {
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 40rem) {
+    .flash-message {
+        left: var(--space-3);
+        right: var(--space-3);
+        bottom: var(--space-3);
+        max-width: none;
+    }
+}

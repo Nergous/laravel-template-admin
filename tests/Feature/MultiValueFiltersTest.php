@@ -6,7 +6,6 @@ use App\Models\ActivityLog;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -26,17 +25,15 @@ class MultiValueFiltersTest extends TestCase
         User::factory()->create(['name' => 'Nobody']);
 
         // The acting admin plus the operator.
-        $this->get(route('admin.users.index', ['role' => 'admin,operator']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('users.data', 2)
-                ->where('filters.role', 'admin,operator')
-            );
+        $response = $this->get(route('admin.users.index', ['role' => 'admin,operator']))->assertOk();
+        $this->assertCount(2, $response->viewData('users')->items());
+        $this->assertSame(['admin', 'operator'], $this->htmlValues($response, '//input[@name="role[]"][@checked]/@value'));
 
-        $this->get(route('admin.users.index', ['role' => 'operator,'.User::WITHOUT_ROLES]))
-            ->assertInertia(fn (Assert $page) => $page->has('users.data', 2));
+        $response = $this->get(route('admin.users.index', ['role' => 'operator,'.User::WITHOUT_ROLES]));
+        $this->assertCount(2, $response->viewData('users')->items());
 
-        $this->get(route('admin.users.index', ['role' => User::WITHOUT_ROLES]))
-            ->assertInertia(fn (Assert $page) => $page->has('users.data', 1));
+        $response = $this->get(route('admin.users.index', ['role' => User::WITHOUT_ROLES]));
+        $this->assertCount(1, $response->viewData('users')->items());
     }
 
     public function test_bulk_user_status_of_all_matching_takes_several_roles(): void
@@ -68,18 +65,19 @@ class MultiValueFiltersTest extends TestCase
             ActivityLog::create(['user_id' => $user->id, 'action' => $action, 'subject_type' => User::class, 'subject_id' => $user->id]);
         }
 
-        $this->get(route('admin.activity-log.index', ['action' => 'test.a,test.b']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('logs.total', 3)
-                ->where('filters.action', 'test.a,test.b')
-            );
+        $response = $this->get(route('admin.activity-log.index', ['action' => 'test.a,test.b']))->assertOk();
+        $this->assertSame(3, $response->viewData('logs')->total());
+        $this->assertSame('test.a,test.b', $response->viewData('filters')['action']);
 
-        $this->get(route('admin.activity-log.index', [
+        $response = $this->get(route('admin.activity-log.index', [
             'action' => 'test.a,test.b',
             'user_id' => $first->id.','.$second->id,
-        ]))->assertInertia(fn (Assert $page) => $page
-            ->where('logs.total', 2)
-            ->where('filters.user_id', $first->id.','.$second->id)
+        ]))->assertOk();
+        $this->assertSame(2, $response->viewData('logs')->total());
+        $this->assertSame($first->id.','.$second->id, $response->viewData('filters')['user_id']);
+        $this->assertEqualsCanonicalizing(
+            [(string) $first->id, (string) $second->id],
+            $this->htmlValues($response, '//input[@name="user_id[]"][@checked]/@value'),
         );
     }
 
@@ -87,10 +85,12 @@ class MultiValueFiltersTest extends TestCase
     {
         $this->actingAsUserWith(['activity-log.view']);
 
-        $this->get(route('admin.activity-log.index', ['subject_type' => User::class, 'subject_id' => 5]))
-            ->assertInertia(fn (Assert $page) => $page->where('filters.subject_id', '5'));
+        $response = $this->get(route('admin.activity-log.index', ['subject_type' => User::class, 'subject_id' => 5]));
+        $this->assertSame('5', $response->viewData('filters')['subject_id']);
+        $this->assertSame(['5'], $this->htmlValues($response, '//form//input[@name="subject_id"]/@value'));
 
-        $this->get(route('admin.activity-log.index', ['subject_type' => User::class.','.Media::class, 'subject_id' => 5]))
-            ->assertInertia(fn (Assert $page) => $page->where('filters.subject_id', null));
+        $response = $this->get(route('admin.activity-log.index', ['subject_type' => User::class.','.Media::class, 'subject_id' => 5]));
+        $this->assertNull($response->viewData('filters')['subject_id']);
+        $this->assertSame([], $this->htmlValues($response, '//form//input[@name="subject_id"]/@value'));
     }
 }

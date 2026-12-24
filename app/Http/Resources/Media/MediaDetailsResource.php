@@ -6,9 +6,9 @@ use App\Models\Media;
 use Illuminate\Http\Request;
 
 /**
- * File details for the media library drawer (MediaDetails in
- * resources/js/admin/types.ts): who uploaded and changed it, dates, image
- * dimensions and every place using the file. Expects creator and editor loaded.
+ * File details for the media library drawer: who uploaded and changed it,
+ * dates, image dimensions and every place using the file. Expects creator and
+ * editor loaded.
  *
  * @mixin Media
  */
